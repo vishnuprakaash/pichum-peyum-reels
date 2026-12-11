@@ -17,5 +17,8 @@ These rules are permanent. The script writer and the topic scorer read this file
 8. **Watermark** "@pottum.podiyum" in the top-right corner of every reel.
 9. **No "AI-generated" label on the video.** Only Instagram's own AI flag is set on the post.
 
+## Delivery
+10. Every reel posts to Instagram (@pottum.podiyum) at 7 PM IST, and the same video and caption are sent to Vishnu's private chat with the Telegram bot @pottumpodiyumbot.
+
 ## Cost
-10. **Completely free.** Gemini free tier only (no billing), free news feeds, code-drawn characters, GitHub Actions free minutes, direct upload to Instagram. Never add a paid service.
+11. **Completely free.** Gemini free tier only (no billing), free news feeds, code-drawn characters, GitHub Actions free minutes, direct upload to Instagram. Never add a paid service.
