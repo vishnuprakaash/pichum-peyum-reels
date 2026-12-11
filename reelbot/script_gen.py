@@ -30,7 +30,7 @@ class Reel(BaseModel):
     why_today: str = Field(description="One sentence on the news hook and why it is live today.")
     factual_claims: List[str] = Field(description="Every factual claim the script relies on, each with the source it came from.")
     risk_notes: str = Field(description="Anything a human reviewer should double-check (named public figures, court cases, sensitive groups). Write 'none' if nothing.")
-    scenes: List[Scene] = Field(description="8 to 12 scenes. Do NOT include the sign-off; it is added automatically.")
+    scenes: List[Scene] = Field(description="6 to 10 scenes that, read in order, form ONE continuous spoken story. Do NOT include the sign-off; it is added automatically.")
     caption_ml: str = Field(description="One-line Malayalam hook for the Instagram caption.")
     caption_en: str = Field(description="English gloss of the hook.")
     hashtags: List[str] = Field(description="3 to 5 hashtags without spaces.")
@@ -84,9 +84,16 @@ RECENT REELS (do not repeat a topic; avoid the same pillar two days running; kee
 {chr(10).join(recent) or 'none yet'}
 
 TASK: Pick the ONE issue from the headlines that gives the sharpest, safest reel for today and write it.
-Follow the reel format: hook line in scene 1 with no intro, setup, two or three escalating beats with the cast's short quoted lines,
-then the turn: one quiet, harsh line. Total spoken length 45 to 65 seconds (about 90 to 140 Malayalam words), before the sign-off.
-Write lines the way people in Kerala actually talk, not newspaper Malayalam. Keep each line short enough to read as a subtitle.
+HOW TO WRITE IT (most important): first write the whole thing in your head as ONE continuous story that Unni tells a friend,
+with a clear flow of meaning from start to end: hook, what happened, how it got more absurd, then the quiet harsh turn.
+Every sentence must follow from the one before it, using natural spoken connectors (പിന്നെ, അപ്പൊ, അതിന്റെ ഇടയ്ക്ക്, എന്നിട്ടോ, ഏതായാലും...).
+No standalone one-liners, no jumping between unrelated jokes, no list of observations stitched together.
+Then cut that story into scenes at natural pauses. Consecutive Unni lines are recorded as ONE continuous take, so together they must read as
+one flowing paragraph. Cast members speak only when Unni has just set them up (for example "അപ്പൊ അച്ഛൻ പറയുവാ..." followed by Achan's line),
+and Unni's next line picks up right after their quote. Keep cast lines to one short sentence, and use at most two cast members.
+Total spoken length 45 to 65 seconds (about 90 to 140 Malayalam words), before the sign-off.
+Write the way people in Kerala actually talk, not newspaper Malayalam.
+Before answering, read all the lines in order as one piece; if any line does not follow from the previous one, rewrite it.
 Only use facts stated in the headlines; keep claims general where details are unknown. In factual_claims, name the headline each claim comes from. Follow every guardrail. The sign-off ("{SIGN_OFF_ML}") is added automatically after your scenes."""
     r = retry(lambda: client().models.generate_content(
         model=TEXT_MODEL, contents=prompt,

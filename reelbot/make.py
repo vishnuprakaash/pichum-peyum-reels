@@ -7,7 +7,7 @@ from . import script_gen, tts, video
 def caption_for(reel):
     tags = " ".join("#" + h.lstrip("#") for h in reel["hashtags"])
     return (f"{reel['caption_ml']}\n{reel['caption_en']}\n\n"
-            f"AI-generated characters and voice. Satire, not news.\n\n{tags} #PichumPeyum #Malayalam")
+            f"Satire, not news.\n\n{tags} #PichumPeyum #Malayalam")
 
 def main():
     today = os.getenv("REEL_DATE") or datetime.datetime.now(zoneinfo.ZoneInfo(TZ)).date().isoformat()

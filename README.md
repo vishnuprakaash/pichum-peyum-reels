@@ -4,7 +4,7 @@ Every day this repo makes one Malayalam satire reel narrated by Unni and posts i
 
 | Time (IST) | What happens |
 |---|---|
-| 3:00 PM | **Make**: reads today's Kerala and India headlines from Google News, writes the script in the channel bible's voice (Gemini, free tier), makes the voice first (Gemini TTS, free tier, one fixed voice per character), then animates code-drawn 2D characters over the audio: lips move with the voice, eyes blink, camera moves, crossfades, Malayalam captions, price stickers and an "AI-generated" label. |
+| 3:00 PM | **Make**: reads today's Kerala and India headlines from Google News, writes the script in the channel bible's voice (Gemini, free tier), makes the voice first (Gemini TTS, free tier, one fixed voice per character), then animates code-drawn 2D characters over the audio: lips move with the voice, eyes blink, camera moves, crossfades, Malayalam captions and price stickers. The post is marked as AI-generated in Instagram's own label, with no mark on the video itself. |
 | 3:15 PM | **Record**: a GitHub issue "Reel for <date>" with the video link, full script with English, the facts used and the caption. It's already approved, so nothing is needed from you. |
 | 7:00 PM | **Post**: every reel labelled `approved` is uploaded straight from GitHub to Instagram as a Reel, marked AI-generated. Approving after 7 PM posts right away. Closing the issue skips the day. |
 

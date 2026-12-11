@@ -137,7 +137,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         f.write(head + "\n".join(ev) + "\n")
 
 # ---------- render ----------
-def build(scenes, timings, narration, out_mp4, work, date="", label="AI-generated"):
+def build(scenes, timings, narration, out_mp4, work, date="", label=""):
     import os
     os.makedirs(work, exist_ok=True)
     total = timings[-1][1]
