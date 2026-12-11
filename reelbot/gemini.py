@@ -1,11 +1,14 @@
 import os, time
 from google import genai
+from google.genai import types
 
 _client = None
 def client():
     global _client
     if _client is None:
-        _client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+        # Speech generation is only on the v1beta API.
+        _client = genai.Client(api_key=os.environ["GEMINI_API_KEY"],
+                               http_options=types.HttpOptions(api_version=os.getenv("GEMINI_API_VERSION", "v1beta")))
     return _client
 
 def retry(fn, tries=6, what="Gemini call"):
