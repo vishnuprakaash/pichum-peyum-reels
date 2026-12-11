@@ -12,6 +12,10 @@ Every day this repo makes one Malayalam satire reel narrated by Unni and posts i
 
 Reels post automatically. To stop a reel, close its issue before 7 PM IST. To switch to approving each reel by hand, set the repository variable `AUTO_POST` to `false`; then add the label `approved` to post one.
 
+## Rules and topic log
+* [RULES.md](RULES.md): the channel's standing rules. The pipeline reads them on every run.
+* [TOPICS.md](TOPICS.md): every topic used so far, with its viral score and whether it posted. New topics are checked against it so nothing repeats.
+
 ## One-time setup
 
 ### 1. Gemini API key (script and voice, free)

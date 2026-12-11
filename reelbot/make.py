@@ -2,7 +2,7 @@
 import json, os, sys, datetime, zoneinfo
 from pathlib import Path
 from .config import DATA, TZ
-from . import script_gen, tts, video
+from . import script_gen, tts, video, topics
 
 def caption_for(reel):
     seen, tags = set(), []
@@ -32,10 +32,11 @@ def main():
 
     caption = caption_for(reel)
     (out / "caption.txt").write_text(caption, encoding="utf-8")
-    hist_p = DATA / "history.json"
-    hist = json.loads(hist_p.read_text()) if hist_p.exists() else []
-    hist.append({"date": today, "topic": reel["topic"], "pillar": reel["pillar"]})
-    hist_p.write_text(json.dumps(hist[-120:], ensure_ascii=False, indent=1), encoding="utf-8")
+    hist = [e for e in topics.load() if e["date"] != today]   # a re-run replaces the day's entry
+    rk = reel.get("topic_ranking") or []
+    hist.append({"date": today, "topic": reel["topic"], "pillar": reel["pillar"],
+                 "viral_score": rk[0]["viral_score"] if rk else None, "posted": False, "instagram": ""})
+    topics.save(hist[-365:])
     print("Done:", mp4, f"{timings[-1][1]:.1f}s")
 
 if __name__ == "__main__":

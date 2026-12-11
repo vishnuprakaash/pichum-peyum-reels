@@ -5,6 +5,8 @@ from pydantic import BaseModel, Field
 from google.genai import types
 from .config import TEXT_MODEL, PROMPTS, DATA, SIGN_OFF_ML, SIGN_OFF_EN
 from .gemini import client, retry
+from . import topics as T
+from .config import ROOT
 
 Speaker = Literal["Unni", "Ammamma", "Achan", "Amma", "Appu", "Sasi", "Reshma"]
 Motion = Literal["push_in", "pull_out", "pan_left", "pan_right", "still"]
@@ -36,8 +38,11 @@ class Reel(BaseModel):
     hashtags: List[str] = Field(description="3 to 5 hashtags without spaces.")
 
 def _history():
-    p = DATA / "history.json"
-    return json.loads(p.read_text()) if p.exists() else []
+    return T.load()
+
+def _rules():
+    p = ROOT / "RULES.md"
+    return p.read_text(encoding="utf-8") if p.exists() else ""
 
 FEEDS = [
     "https://news.google.com/rss/search?q=Kerala+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
@@ -93,16 +98,20 @@ def viral_score(c: dict) -> float:
 
 def rank_topics(today: str, research_notes: str) -> list:
     bible = (PROMPTS / "channel_bible.md").read_text(encoding="utf-8")
-    recent = [f"{h['date']}: {h['topic']}" for h in _history()[-21:]]
+    hist = _history()
+    used = [f"{h['date']}: {h['topic']}" for h in hist[-120:]]
     prompt = f"""{bible}
+
+{_rules()}
 
 ---
 TODAY: {today}
 TODAY'S HEADLINES:
 {research_notes}
 
-RECENT REELS (score freshness low for anything similar):
-{chr(10).join(recent) or 'none yet'}
+USED TOPICS (every reel made so far). Any candidate that repeats or closely resembles one of these, including the same story
+from a new angle, gets freshness 1 or 2:
+{chr(10).join(used) or 'none yet'}
 
 TASK: You are the channel's editor deciding what goes viral on Malayalam Instagram today.
 Pick the 6 most promising issues from the headlines for a Pichum Peyum reel and score each one honestly (do not inflate scores).
@@ -114,6 +123,10 @@ Viral reels here are ones people forward to the family WhatsApp group, tag a fri
     rk = r.parsed if isinstance(r.parsed, TopicRanking) else TopicRanking.model_validate_json(r.text)
     cands = [c.model_dump() for c in rk.candidates]
     for c in cands:
+        sim, past = T.closest_past(c["topic"] + " " + c["headline"], hist)
+        if past and sim >= 0.5:          # backstop in code: near-repeats can never win
+            c["freshness"] = min(c["freshness"], 2)
+            c["reason"] = f"Too close to {past['date']}: {past['topic']}. " + c["reason"]
         c["viral_score"] = viral_score(c)
     cands.sort(key=lambda c: c["viral_score"], reverse=True)
     for c in cands:
@@ -122,7 +135,7 @@ Viral reels here are ones people forward to the family WhatsApp group, tag a fri
 
 def write_script(today: str, research_notes: str, chosen: dict | None = None) -> Reel:
     bible = (PROMPTS / "channel_bible.md").read_text(encoding="utf-8")
-    recent = [f"{h['date']}: {h['topic']} ({h['pillar']})" for h in _history()[-21:]]
+    recent = [f"{h['date']}: {h['topic']} ({h['pillar']})" for h in _history()[-120:]]
     if chosen:
         chosen_block = (f"TASK: Today's topic has been chosen by viral-potential scoring: {chosen['topic']} "
                         f"(headline: \"{chosen['headline']}\"). Write the reel on this topic. "
@@ -131,13 +144,15 @@ def write_script(today: str, research_notes: str, chosen: dict | None = None) ->
         chosen_block = "TASK: Pick the ONE issue from the headlines that gives the sharpest, safest reel for today and write it."
     prompt = f"""{bible}
 
+{_rules()}
+
 ---
 TODAY: {today}
 
 TODAY'S HEADLINES (from Google News; headlines only, so do not invent details beyond them):
 {research_notes}
 
-RECENT REELS (do not repeat a topic; avoid the same pillar two days running; keep political balance over the month):
+USED TOPICS (do not repeat or closely resemble any of these; avoid the same pillar two days running; keep political balance over the month):
 {chr(10).join(recent) or 'none yet'}
 
 {chosen_block}

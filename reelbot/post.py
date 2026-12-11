@@ -1,6 +1,7 @@
 """Posts every open, approved reel issue. Run by the 7 PM IST schedule or when an issue is labelled."""
 import datetime, json, os, subprocess, sys, zoneinfo, tempfile, glob
 from .instagram import post_reel
+from . import topics
 
 def gh(*args):
     return subprocess.run(["gh", *args], capture_output=True, text=True, check=True).stdout
@@ -24,6 +25,7 @@ def main():
         media_id, link = post_reel(f"{d}/reel.mp4", caption)
         gh("issue", "comment", str(iss["number"]), "--body", f"Posted to Instagram: {link}")
         gh("issue", "close", str(iss["number"]))
+        topics.mark_posted(tag, link)
         print("Posted:", link)
 
 if __name__ == "__main__":

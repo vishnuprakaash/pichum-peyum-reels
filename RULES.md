@@ -1,0 +1,21 @@
+# Pichum Peyum standing rules
+
+These rules are permanent. The script writer and the topic scorer read this file on every run, so changing it here changes what the pipeline does.
+
+## Story and narration
+1. **One continuous story.** The narration is one coherent piece with a clear flow of meaning, told by Unni like a friend recounting something. Every sentence follows from the one before. Never separate lines or jokes stitched together.
+2. **Hook opening.** The first line is a short (under 12 words), scroll-stopping opener: a surprising number, a contradiction, a question, or Unni confessing something. Never a greeting, never "today let's talk about", never the channel name. The hook is also the first sentence of the story, so the flow is never broken.
+3. Cast members speak only right after Unni sets them up, in one short sentence, and Unni picks up straight after.
+4. Ends with the fixed sign-off: "ഇതൊക്കെ പിച്ചും പേയും ആണ് കേട്ടോ... പക്ഷേ ഒന്ന് ആലോചിക്കണം."
+
+## Topics
+5. **Score before choosing.** Every day, the best candidate topics from the news are scored for viral potential (relatable, shareable, funny, emotional punch, fresh, safe). The top safe topic becomes the reel.
+6. **No repeats.** A topic that repeats or closely resembles anything in [TOPICS.md](TOPICS.md) scores as stale and is not chosen. The same story told from a new angle counts as a repeat.
+7. All guardrails in `prompts/channel_bible.md` apply (no communal angles, no named private people, no jokes about victims, no party names).
+
+## Video
+8. **Watermark** "@pottum.podiyum" in the top-right corner of every reel.
+9. **No "AI-generated" label on the video.** Only Instagram's own AI flag is set on the post.
+
+## Cost
+10. **Completely free.** Gemini free tier only (no billing), free news feeds, code-drawn characters, GitHub Actions free minutes, direct upload to Instagram. Never add a paid service.
