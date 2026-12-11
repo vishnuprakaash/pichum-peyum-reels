@@ -5,9 +5,14 @@ from .config import DATA, TZ
 from . import script_gen, tts, video
 
 def caption_for(reel):
-    tags = " ".join("#" + h.lstrip("#") for h in reel["hashtags"])
+    seen, tags = set(), []
+    for h in [*reel["hashtags"], "PichumPeyum", "Malayalam"]:
+        h = h.lstrip("#")
+        if h.lower() not in seen:
+            seen.add(h.lower()); tags.append("#" + h)
+    tags = " ".join(tags)
     return (f"{reel['caption_ml']}\n{reel['caption_en']}\n\n"
-            f"Satire, not news.\n\n{tags} #PichumPeyum #Malayalam")
+            f"Satire, not news.\n\n{tags}")
 
 def main():
     today = os.getenv("REEL_DATE") or datetime.datetime.now(zoneinfo.ZoneInfo(TZ)).date().isoformat()
