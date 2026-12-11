@@ -1,0 +1,39 @@
+"""Post a local MP4 as a Reel with the Instagram Graph API (resumable upload, no public URL needed)."""
+import os, time, requests
+
+GRAPH = "https://graph.facebook.com/" + os.getenv("GRAPH_VERSION", "v23.0")
+RUPLOAD = "https://rupload.facebook.com/ig-api-upload/" + os.getenv("GRAPH_VERSION", "v23.0")
+
+def _check(r):
+    if r.status_code >= 400:
+        raise RuntimeError(f"Instagram API error {r.status_code}: {r.text[:800]}")
+    return r.json()
+
+def post_reel(video_path, caption, ig_user_id=None, token=None):
+    ig_user_id = ig_user_id or os.environ["IG_USER_ID"]
+    token = token or os.environ["IG_ACCESS_TOKEN"]
+    auth = {"Authorization": f"OAuth {token}"}
+    # 1. container
+    c = _check(requests.post(f"{GRAPH}/{ig_user_id}/media", headers=auth, data={
+        "media_type": "REELS", "upload_type": "resumable", "caption": caption,
+        "share_to_feed": "true", "is_ai_generated": "true"}))
+    cid = c["id"]
+    # 2. upload bytes
+    size = os.path.getsize(video_path)
+    with open(video_path, "rb") as f:
+        _check(requests.post(f"{RUPLOAD}/{cid}", headers={**auth, "offset": "0", "file_size": str(size)}, data=f))
+    # 3. wait for processing
+    for _ in range(40):
+        s = _check(requests.get(f"{GRAPH}/{cid}", headers=auth, params={"fields": "status_code,status"}))
+        if s.get("status_code") == "FINISHED":
+            break
+        if s.get("status_code") in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Instagram could not process the video: {s}")
+        time.sleep(30)
+    else:
+        raise RuntimeError("Instagram processing timed out after 20 minutes")
+    # 4. publish
+    p = _check(requests.post(f"{GRAPH}/{ig_user_id}/media_publish", headers=auth, data={"creation_id": cid}))
+    media_id = p["id"]
+    link = _check(requests.get(f"{GRAPH}/{media_id}", headers=auth, params={"fields": "permalink"})).get("permalink")
+    return media_id, link

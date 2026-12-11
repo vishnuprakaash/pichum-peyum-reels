@@ -1,0 +1,75 @@
+name: Make daily reel
+
+on:
+  schedule:
+    - cron: "30 9 * * *"   # 3:00 PM IST every day
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Date to make the reel for (YYYY-MM-DD). Leave empty for today."
+        required: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: make-reel
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install ffmpeg and Malayalam fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core
+          fc-cache -f
+
+      - run: pip install -r requirements.txt
+
+      - name: Make the reel (script, voice, frames, animation)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          REEL_DATE: ${{ github.event.inputs.date }}
+        run: python -m reelbot.make
+
+      - name: Save history and character sheets
+        run: |
+          git config user.name "pichum-peyum-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history.json assets/
+          git diff --cached --quiet || git commit -m "Reel history and assets update"
+          git push
+
+      - name: Publish the reel for review
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AUTO_POST: ${{ vars.AUTO_POST }}
+        run: |
+          D=$(ls -1 out | sort | tail -1)
+          gh release create "reel-$D" out/$D/reel.mp4 out/$D/caption.txt out/$D/script.json out/$D/narration.wav \
+            --title "Reel for $D" --notes "Daily reel. Review in the matching issue." || \
+          gh release upload "reel-$D" out/$D/reel.mp4 out/$D/caption.txt out/$D/script.json out/$D/narration.wav --clobber
+          URL="https://github.com/${{ github.repository }}/releases/download/reel-$D/reel.mp4"
+          python -m reelbot.review out/$D/script.json "$URL" > body.md
+          gh label create reel --color 5319e7 2>/dev/null || true
+          gh label create approved --color 0e8a16 2>/dev/null || true
+          if [ "$AUTO_POST" = "false" ]; then LABELS="reel"; else LABELS="reel,approved"; fi
+          gh issue create --title "Reel for $D" --label "$LABELS" --body-file body.md
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reel-output
+          path: out/
+          retention-days: 14
