@@ -69,9 +69,66 @@ def research(today: str) -> tuple[str, list]:
         notes = "(No headlines could be fetched today. Write an evergreen reel from one of the pillars, with no claims about specific recent events.)"
     return notes, [{"title": i["title"], "url": i["url"]} for i in items]
 
-def write_script(today: str, research_notes: str) -> Reel:
+class TopicScore(BaseModel):
+    topic: str = Field(description="The issue in one line, tied to a specific headline.")
+    headline: str = Field(description="The headline it comes from, copied exactly.")
+    pillar: str
+    relatability: int = Field(description="1-10: how directly it touches daily life of Malayalis aged 18-40.")
+    shareability: int = Field(description="1-10: would people tag friends, send it to the family group, or argue in comments?")
+    comedy_potential: int = Field(description="1-10: how much absurdity Unni's deadpan can find in it.")
+    emotional_punch: int = Field(description="1-10: strength of the quiet harsh truth or ache it can end on.")
+    freshness: int = Field(description="1-10: talked about today, not already done to death, and not a repeat of a recent reel.")
+    safety: int = Field(description="1-10: 10 = no guardrail risk; low if it involves victims, deaths, communal angles, named private people, court-pending cases or party fights.")
+    hook_idea: str = Field(description="A possible opening line in Malayalam that would stop the scroll.")
+    reason: str = Field(description="One sentence on why it would or wouldn't travel.")
+
+class TopicRanking(BaseModel):
+    candidates: List[TopicScore] = Field(description="The 6 most promising issues from the headlines, scored honestly.")
+
+WEIGHTS = {"relatability": 0.25, "shareability": 0.25, "comedy_potential": 0.2, "emotional_punch": 0.1, "freshness": 0.2}
+
+def viral_score(c: dict) -> float:
+    base = sum(c[k] * w for k, w in WEIGHTS.items())
+    return round(base if c["safety"] >= 6 else base * 0.3, 2)   # unsafe topics sink to the bottom
+
+def rank_topics(today: str, research_notes: str) -> list:
+    bible = (PROMPTS / "channel_bible.md").read_text(encoding="utf-8")
+    recent = [f"{h['date']}: {h['topic']}" for h in _history()[-21:]]
+    prompt = f"""{bible}
+
+---
+TODAY: {today}
+TODAY'S HEADLINES:
+{research_notes}
+
+RECENT REELS (score freshness low for anything similar):
+{chr(10).join(recent) or 'none yet'}
+
+TASK: You are the channel's editor deciding what goes viral on Malayalam Instagram today.
+Pick the 6 most promising issues from the headlines for a Pichum Peyum reel and score each one honestly (do not inflate scores).
+Viral reels here are ones people forward to the family WhatsApp group, tag a friend on, or argue about in comments."""
+    r = retry(lambda: client().models.generate_content(
+        model=TEXT_MODEL, contents=prompt,
+        config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=TopicRanking, temperature=0.4)),
+        what="topic ranking")
+    rk = r.parsed if isinstance(r.parsed, TopicRanking) else TopicRanking.model_validate_json(r.text)
+    cands = [c.model_dump() for c in rk.candidates]
+    for c in cands:
+        c["viral_score"] = viral_score(c)
+    cands.sort(key=lambda c: c["viral_score"], reverse=True)
+    for c in cands:
+        print(f"   {c['viral_score']:>5}  {c['topic']}")
+    return cands
+
+def write_script(today: str, research_notes: str, chosen: dict | None = None) -> Reel:
     bible = (PROMPTS / "channel_bible.md").read_text(encoding="utf-8")
     recent = [f"{h['date']}: {h['topic']} ({h['pillar']})" for h in _history()[-21:]]
+    if chosen:
+        chosen_block = (f"TASK: Today's topic has been chosen by viral-potential scoring: {chosen['topic']} "
+                        f"(headline: \"{chosen['headline']}\"). Write the reel on this topic. "
+                        f"A possible hook to improve on: {chosen['hook_idea']}")
+    else:
+        chosen_block = "TASK: Pick the ONE issue from the headlines that gives the sharpest, safest reel for today and write it."
     prompt = f"""{bible}
 
 ---
@@ -83,7 +140,7 @@ TODAY'S HEADLINES (from Google News; headlines only, so do not invent details be
 RECENT REELS (do not repeat a topic; avoid the same pillar two days running; keep political balance over the month):
 {chr(10).join(recent) or 'none yet'}
 
-TASK: Pick the ONE issue from the headlines that gives the sharpest, safest reel for today and write it.
+{chosen_block}
 HOW TO WRITE IT (most important): first write the whole thing in your head as ONE continuous story that Unni tells a friend,
 with a clear flow of meaning from start to end: hook, what happened, how it got more absurd, then the quiet harsh turn.
 Every sentence must follow from the one before it, using natural spoken connectors (പിന്നെ, അപ്പൊ, അതിന്റെ ഇടയ്ക്ക്, എന്നിട്ടോ, ഏതായാലും...).
@@ -91,6 +148,10 @@ No standalone one-liners, no jumping between unrelated jokes, no list of observa
 Then cut that story into scenes at natural pauses. Consecutive Unni lines are recorded as ONE continuous take, so together they must read as
 one flowing paragraph. Cast members speak only when Unni has just set them up (for example "അപ്പൊ അച്ഛൻ പറയുവാ..." followed by Achan's line),
 and Unni's next line picks up right after their quote. Keep cast lines to one short sentence, and use at most two cast members.
+THE HOOK: scene 1 is the hook, the first 3 seconds that decide whether people keep watching. Open mid-thought with a surprising,
+specific, slightly absurd statement or question about today's topic (a number, a contradiction, a confession by Unni), never a greeting,
+never "today let's talk about", never the channel name. The hook must also be the first sentence of the story: scene 2 continues
+directly from it, so the flow is never broken. Keep the hook under 12 words.
 Total spoken length 45 to 65 seconds (about 90 to 140 Malayalam words), before the sign-off.
 Write the way people in Kerala actually talk, not newspaper Malayalam.
 Before answering, read all the lines in order as one piece; if any line does not follow from the previous one, rewrite it.
@@ -104,7 +165,14 @@ Only use facts stated in the headlines; keep claims general where details are un
 
 def make_script(today: str) -> dict:
     notes, _ = research(today)
-    reel = write_script(today, notes).model_dump()
+    ranking = []
+    try:
+        ranking = rank_topics(today, notes)
+    except Exception as e:
+        print("topic ranking failed, the writer will pick:", str(e)[:200])
+    chosen = ranking[0] if ranking else None
+    reel = write_script(today, notes, chosen).model_dump()
+    reel["topic_ranking"] = ranking
     reel["scenes"].append({
         "speaker": "Unni", "line_ml": SIGN_OFF_ML, "line_en": SIGN_OFF_EN,
         "location": "verandah", "characters": [{"name": "Unni", "expression": "smile"}],

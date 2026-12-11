@@ -4,6 +4,7 @@ import math, random, re, subprocess, datetime
 import numpy as np, soundfile as sf
 from PIL import Image
 from . import puppets as P
+from .config import WATERMARK
 
 W, H, FPS = 1080, 1920, 30
 CW, CH = int(W * 1.15), int(H * 1.15)
@@ -118,12 +119,15 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: Cap,Noto Sans Malayalam,74,&H00FFFFFF,&H00FFFFFF,&H00151515,&H78000000,1,0,0,0,100,100,0,0,1,6,2,2,70,70,300,1
 Style: Speaker,Noto Sans Malayalam,74,&H0050C8F5,&H0050C8F5,&H00151515,&H78000000,1,0,0,0,100,100,0,0,1,6,2,2,70,70,300,1
 Style: Sticker,Noto Sans Malayalam,96,&H00101010,&H00101010,&H0040C8F8,&H00000000,1,0,0,0,100,100,0,-4,3,18,0,8,80,80,250,1
+Style: Mark,DejaVu Sans,40,&H40FFFFFF,&H40FFFFFF,&H90000000,&H00000000,1,0,0,0,100,100,0,0,1,3,0,9,40,40,100,1
 Style: Label,DejaVu Sans,32,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,0,0,3,3,0,9,36,36,140,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     ev = []
+    if WATERMARK:
+        ev.append(f"Dialogue: 4,{_ass_time(0)},{_ass_time(timings[-1][1])},Mark,,0,0,0,,{WATERMARK}")
     if label:
         ev.append(f"Dialogue: 3,{_ass_time(0)},{_ass_time(timings[-1][1])},Label,,0,0,0,,{label}")
     for sc, (s, e) in zip(scenes, timings):
