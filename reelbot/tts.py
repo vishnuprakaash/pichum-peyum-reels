@@ -49,6 +49,7 @@ def _tts_models():
         for m in client().models.list():
             n = m.name.split("/")[-1]
             if "tts" in n and n not in names:
+                print("  key can see TTS model:", n)
                 names.append(n)
     except Exception as e:
         print("could not list models:", str(e)[:120])
@@ -84,6 +85,7 @@ def speak(text, speaker):
             return trim_silence(a)
         except Exception as e:
             last = e
+            print(f"  TTS {m} via {meth.__name__} failed: {str(e)[:300]}")
             if _not_found(e):
                 continue
             raise
