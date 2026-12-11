@@ -73,4 +73,4 @@ jobs:
         with:
           name: reel-output
           path: out/
-          retention-days: 14
+          retention-days: 2

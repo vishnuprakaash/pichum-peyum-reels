@@ -20,5 +20,8 @@ These rules are permanent. The script writer and the topic scorer read this file
 ## Delivery
 10. Every reel posts to Instagram (@pottum.podiyum) at 7 PM IST, and the same video and caption are sent to Vishnu's private chat with the Telegram bot @pottumpodiyumbot.
 
+## Storage
+11. **Clean up every day** (9 PM IST): a reel's video, audio and script are deleted from GitHub 3 days after it posts (7 days if it never posted), build files after 2 days, and run logs after 14 days. TOPICS.md and the topic history are never deleted.
+
 ## Cost
-11. **Completely free.** Gemini free tier only (no billing), free news feeds, code-drawn characters, GitHub Actions free minutes, direct upload to Instagram. Never add a paid service.
+12. **Completely free.** Gemini free tier only (no billing), free news feeds, code-drawn characters, GitHub Actions free minutes, direct upload to Instagram. Never add a paid service.

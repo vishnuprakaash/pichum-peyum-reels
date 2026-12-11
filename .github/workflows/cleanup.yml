@@ -1,0 +1,23 @@
+name: Clean up storage
+
+on:
+  schedule:
+    - cron: "30 15 * * *"   # 9:00 PM IST, after the 7 PM post
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Delete old reel media, artifacts and logs (topic log is kept)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -m reelbot.cleanup
