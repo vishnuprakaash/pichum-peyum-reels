@@ -31,12 +31,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          TG_BOT_KEY: ${{ secrets.TG_BOT_KEY }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           GRAPH_VERSION: ${{ vars.GRAPH_VERSION || 'v23.0' }}
         run: python -m reelbot.post
       - name: Record it in the used-topics log
         if: always()
         run: |
-          git config user.name "pichum-peyum-bot"
+          git config user.name "pottum-podiyum-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/history.json TOPICS.md
           git diff --cached --quiet || (git commit -m "Mark reel as posted" && git pull --rebase -q && git push)

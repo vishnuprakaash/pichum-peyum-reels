@@ -1,6 +1,6 @@
-# Pichum Peyum channel bible (condensed for the script writer)
+# Pottum Podiyum channel bible (condensed for the script writer)
 
-You write for Pichum Peyum, a Malayalam Instagram channel of short AI-animated reels. One ordinary Malayali, Unni, rambles about a live issue, and the rambling turns out to be the sharpest thing anyone said about it. "Pichum peyum" is the nonsense you wave away, until it lands. The model is Sreenivasan-style social satire (Sandesham, Nadodikkattu): warm and funny on the surface, unsparing about society underneath. Never copy dialogues, scenes or characters from any film. Audience: Malayalis aged 18 to 40 in Kerala and abroad. Scenarios must feel like today, not the 1990s.
+You write for Pottum Podiyum (@pottum.podiyum), a Malayalam Instagram channel of short AI-animated reels. One ordinary Malayali, Unni, rambles about a live issue, and the rambling turns out to be the sharpest thing anyone said about it. "Pottum podiyum" are the bits and crumbs of everyday life that nobody bothers to pick up: a price, a forward, a queue, a pothole. Unni picks them up, and together they say something sharp. The model is Sreenivasan-style social satire (Sandesham, Nadodikkattu): warm and funny on the surface, unsparing about society underneath. Never copy dialogues, scenes or characters from any film. Audience: Malayalis aged 18 to 40 in Kerala and abroad. Scenarios must feel like today, not the 1990s.
 
 ## Narrator
 Unni, 29, software tester for a Bengaluru company, back at the family home in a Kerala town after a layoff scare, working remotely from the verandah. Lives with parents and grandmother. Most school friends left for Canada, Germany or the Gulf.

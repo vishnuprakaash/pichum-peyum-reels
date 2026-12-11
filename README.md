@@ -1,4 +1,4 @@
-# Pichum Peyum daily reels
+# Pottum Podiyum daily reels
 
 Every day this repo makes one Malayalam satire reel narrated by Unni and posts it to Instagram.
 
@@ -6,7 +6,7 @@ Every day this repo makes one Malayalam satire reel narrated by Unni and posts i
 |---|---|
 | 3:00 PM | **Make**: reads today's Kerala and India headlines from Google News, scores the 6 best topics for viral potential (relatable, shareable, funny, emotional punch, fresh, safe) and picks the top one, writes the script with a scroll-stopping hook that flows into the story in the channel bible's voice (Gemini, free tier), makes the voice first (Gemini TTS, free tier, one fixed voice per character), then animates code-drawn 2D characters over the audio: lips move with the voice, eyes blink, camera moves, crossfades, Malayalam captions, price stickers and the @pottum.podiyum watermark (change it with `WATERMARK` in `reelbot/config.py`). The post is marked as AI-generated in Instagram's own label, with no mark on the video itself. |
 | 3:15 PM | **Record**: a GitHub issue "Reel for <date>" with the video link, full script with English, the facts used and the caption. It's already approved, so nothing is needed from you. |
-| 7:00 PM | **Post**: every reel labelled `approved` is uploaded straight from GitHub to Instagram as a Reel, marked AI-generated. Approving after 7 PM posts right away. Closing the issue skips the day. |
+| 7:00 PM | **Post**: every reel labelled `approved` is uploaded straight from GitHub to Instagram as a Reel, marked AI-generated. Approving after 7 PM posts right away. Closing the issue skips the day. The same video and caption are also sent to the Telegram channel. |
 
 **Cost: ₹0.** Gemini's free tier covers one script and about 10 voice lines a day, the news comes from free RSS feeds, the characters are drawn by code (no image AI), GitHub Actions is free (about 5 minutes a day of the 2,000 free minutes a month), and the video is uploaded directly to Instagram, so no hosting is needed.
 
@@ -23,7 +23,7 @@ Open https://aistudio.google.com/apikey and create a key. Do **not** turn on bil
 
 ### 2. Instagram posting access
 1. In the Instagram app: Settings > Account type and tools > Switch to professional account (Creator or Business).
-2. Link it to a Facebook Page (create a simple "Pichum Peyum" Page if you don't have one): Instagram > Edit profile > Page.
+2. Link it to a Facebook Page (create a simple "Pottum Podiyum" Page if you don't have one): Instagram > Edit profile > Page.
 3. Go to https://business.facebook.com > Settings. Under **Accounts > Instagram accounts** add the Instagram account, and under **Pages** add the Page.
 4. Go to https://developers.facebook.com/apps > Create app > type **Business**, and connect it to the same business portfolio. Add the **Instagram** product (Instagram API with Facebook Login).
 5. Back in Business settings > **Users > System users**: add a system user (Admin). Click **Assign assets** and give it full control of the Page, the Instagram account and the app.
@@ -40,6 +40,8 @@ In this repo: Settings > Secrets and variables > Actions > **New repository secr
 | `GEMINI_API_KEY` | from step 1 |
 | `IG_ACCESS_TOKEN` | the system user token from step 2.6 |
 | `IG_USER_ID` | the id from step 2.7 |
+
+Optional Telegram: `TG_BOT_KEY` (bot token from @BotFather) and `TG_CHAT_ID` (`@channelname` for a public channel, or the `-100...` id). Make the bot an admin of the channel with "Post messages", then run **Test Telegram connection** in the Actions tab.
 
 Then go to the **Actions** tab, enable workflows, open **Make daily reel** and click **Run workflow** to make the first reel now.
 

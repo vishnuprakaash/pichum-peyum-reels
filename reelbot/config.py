@@ -10,8 +10,8 @@ TEXT_MODEL = os.getenv("TEXT_MODEL", "gemini-3.8-flash")
 TTS_MODEL = os.getenv("TTS_MODEL", "gemini-3.8-flash-tts")
 TTS_FALLBACKS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"]
 
-SIGN_OFF_ML = "ഇതൊക്കെ പിച്ചും പേയും ആണ് കേട്ടോ... <short pause> പക്ഷേ ഒന്ന് ആലോചിക്കണം."
-SIGN_OFF_EN = "This is all nonsense, of course... but do think about it."
+SIGN_OFF_ML = "ഇതൊക്കെ ചുമ്മാ പൊട്ടും പൊടിയും ആണ് കേട്ടോ... <short pause> പക്ഷേ പെറുക്കി വെച്ചാൽ കാര്യമുണ്ട്. നാളെ ഇനിയും പെറുക്കാം."
+SIGN_OFF_EN = "It's all just bits and crumbs, really... but gather them up and they add up. We'll pick up more tomorrow."
 
 # Voices and style notes from the channel bible.
 VOICES = {

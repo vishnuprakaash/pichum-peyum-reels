@@ -1,4 +1,4 @@
-# Pichum Peyum standing rules
+# Pottum Podiyum standing rules
 
 These rules are permanent. The script writer and the topic scorer read this file on every run, so changing it here changes what the pipeline does.
 
@@ -6,7 +6,7 @@ These rules are permanent. The script writer and the topic scorer read this file
 1. **One continuous story.** The narration is one coherent piece with a clear flow of meaning, told by Unni like a friend recounting something. Every sentence follows from the one before. Never separate lines or jokes stitched together.
 2. **Hook opening.** The first line is a short (under 12 words), scroll-stopping opener: a surprising number, a contradiction, a question, or Unni confessing something. Never a greeting, never "today let's talk about", never the channel name. The hook is also the first sentence of the story, so the flow is never broken.
 3. Cast members speak only right after Unni sets them up, in one short sentence, and Unni picks up straight after.
-4. Ends with the fixed sign-off: "ഇതൊക്കെ പിച്ചും പേയും ആണ് കേട്ടോ... പക്ഷേ ഒന്ന് ആലോചിക്കണം."
+4. Ends with the fixed sign-off: "ഇതൊക്കെ ചുമ്മാ പൊട്ടും പൊടിയും ആണ് കേട്ടോ... പക്ഷേ പെറുക്കി വെച്ചാൽ കാര്യമുണ്ട്. നാളെ ഇനിയും പെറുക്കാം." ("It's all just bits and crumbs, really... but gather them up and they add up. We'll pick up more tomorrow."). It plays on the channel name: the small scraps of daily life look like nothing, but picked up together they tell you something. "We'll pick up more tomorrow" is the only nudge to follow the page: implicit, never an explicit "follow us". Scripts must never ask viewers to follow, like or subscribe.
 
 ## Topics
 5. **Score before choosing.** Every day, the best candidate topics from the news are scored for viral potential (relatable, shareable, funny, emotional punch, fresh, safe). The top safe topic becomes the reel.

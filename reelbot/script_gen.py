@@ -114,7 +114,7 @@ from a new angle, gets freshness 1 or 2:
 {chr(10).join(used) or 'none yet'}
 
 TASK: You are the channel's editor deciding what goes viral on Malayalam Instagram today.
-Pick the 6 most promising issues from the headlines for a Pichum Peyum reel and score each one honestly (do not inflate scores).
+Pick the 6 most promising issues from the headlines for a Pottum Podiyum reel and score each one honestly (do not inflate scores).
 Viral reels here are ones people forward to the family WhatsApp group, tag a friend on, or argue about in comments."""
     r = retry(lambda: client().models.generate_content(
         model=TEXT_MODEL, contents=prompt,

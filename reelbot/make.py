@@ -6,7 +6,7 @@ from . import script_gen, tts, video, topics
 
 def caption_for(reel):
     seen, tags = set(), []
-    for h in [*reel["hashtags"], "PichumPeyum", "Malayalam"]:
+    for h in [*reel["hashtags"], "PottumPodiyum", "Malayalam"]:
         h = h.lstrip("#")
         if h.lower() not in seen:
             seen.add(h.lower()); tags.append("#" + h)
