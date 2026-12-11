@@ -10,18 +10,25 @@ def _call(method, **kw):
         raise RuntimeError(f"Telegram {method} failed: {j.get('description')}")
     return j["result"]
 
+SAVED = __import__("pathlib").Path(__file__).resolve().parent.parent / "data" / "tg_chat_id"
+
 def chat_id():
-    """TG_CHAT_ID if set (e.g. @pottumpodiyum or -100...). Otherwise find the channel the bot was made admin of."""
+    """Where reels go: TG_CHAT_ID secret if set, else the chat saved in data/tg_chat_id,
+    else find it from the bot's recent messages (someone pressing Start / messaging the bot,
+    or a channel the bot was made admin of) and save it for next time."""
     cid = os.getenv("TG_CHAT_ID", "").strip()
     if cid:
         return cid
-    for u in reversed(_call("getUpdates", data={"allowed_updates": '["channel_post","my_chat_member"]'})):
-        chat = (u.get("channel_post") or u.get("my_chat_member") or {}).get("chat", {})
-        if chat.get("type") == "channel":
-            print(f"Found Telegram channel '{chat.get('title')}' with id {chat['id']}. Save it as the TG_CHAT_ID secret to make this permanent.")
+    if SAVED.exists() and SAVED.read_text().strip():
+        return SAVED.read_text().strip()
+    for u in reversed(_call("getUpdates")):
+        chat = (u.get("message") or u.get("channel_post") or u.get("my_chat_member") or {}).get("chat", {})
+        if chat.get("type") in ("private", "channel", "group", "supergroup"):
+            name = chat.get("title") or chat.get("first_name") or chat.get("username") or ""
+            print(f"Found Telegram {chat['type']} chat '{name}', saving it for future runs.")
+            SAVED.write_text(str(chat["id"]))
             return str(chat["id"])
-    raise RuntimeError("No Telegram channel found. Add the bot to the channel as an admin with 'Post messages', "
-                       "post any message in the channel, then run again (or set the TG_CHAT_ID secret).")
+    raise RuntimeError("No Telegram chat found. Open the bot in Telegram, tap Start and send it any message, then run again.")
 
 def send_reel(video_path, caption):
     cap = caption if len(caption) <= 1024 else caption[:1020] + "..."
@@ -32,5 +39,5 @@ def send_reel(video_path, caption):
 
 if __name__ == "__main__":  # connection test: python -m reelbot.telegram
     cid = chat_id()
-    _call("sendMessage", data={"chat_id": cid, "text": "Pottum Podiyum bot connected. Daily reels will appear here."})
+    _call("sendMessage", data={"chat_id": cid, "text": "Pottum Podiyum bot connected. Daily reels will arrive here at 7 PM."})
     print("Test message sent to", cid)

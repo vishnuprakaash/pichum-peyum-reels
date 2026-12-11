@@ -3,6 +3,9 @@ name: Test Telegram connection
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -17,3 +20,9 @@ jobs:
           TG_BOT_KEY: ${{ secrets.TG_BOT_KEY }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: python -m reelbot.telegram
+      - name: Remember the chat
+        run: |
+          git config user.name "pottum-podiyum-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tg_chat_id 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Save Telegram chat" && git pull --rebase -q && git push)

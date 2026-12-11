@@ -41,7 +41,7 @@ In this repo: Settings > Secrets and variables > Actions > **New repository secr
 | `IG_ACCESS_TOKEN` | the system user token from step 2.6 |
 | `IG_USER_ID` | the id from step 2.7 |
 
-Optional Telegram: `TG_BOT_KEY` (bot token from @BotFather) and `TG_CHAT_ID` (`@channelname` for a public channel, or the `-100...` id). Make the bot an admin of the channel with "Post messages", then run **Test Telegram connection** in the Actions tab.
+Optional Telegram: add `TG_BOT_KEY` (bot token from @BotFather). Open the bot in Telegram, tap **Start** and send it any message, then run **Test Telegram connection** in the Actions tab. It finds your chat and saves it in `data/tg_chat_id`, and reels then arrive in that chat. (To use a channel instead, set `TG_CHAT_ID` to `@channelname` and make the bot an admin.)
 
 Then go to the **Actions** tab, enable workflows, open **Make daily reel** and click **Run workflow** to make the first reel now.
 
