@@ -28,6 +28,8 @@ def chat_id():
             print(f"Found Telegram {chat['type']} chat '{name}', saving it for future runs.")
             SAVED.write_text(str(chat["id"]))
             return str(chat["id"])
+    me = _call("getMe"); wh = _call("getWebhookInfo")
+    print(f"Bot is @{me.get('username')}; webhook: {wh.get('url') or 'none'}; pending updates: {wh.get('pending_update_count')}")
     raise RuntimeError("No Telegram chat found. Open the bot in Telegram, tap Start and send it any message, then run again.")
 
 def send_reel(video_path, caption):
