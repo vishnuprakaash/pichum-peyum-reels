@@ -6,22 +6,25 @@ from . import topics, telegram
 def gh(*args):
     return subprocess.run(["gh", *args], capture_output=True, text=True, check=True).stdout
 
-def add_watermark_if_missing(d):
-    """Reels made before the watermark rule get it added here (video re-encoded, audio copied)."""
+IG_ENC = ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-profile:v", "high", "-level", "4.1",
+          "-pix_fmt", "yuv420p", "-r", "30", "-g", "60", "-keyint_min", "60", "-sc_threshold", "0",
+          "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart"]
+
+def prepare_for_instagram(d):
+    """Re-encode to Instagram's Reel spec (128k stereo audio, 2 s keyframes) and add the watermark if missing."""
     from .config import WATERMARK
     try:
         done = json.load(open(f"{d}/script.json", encoding="utf-8")).get("watermarked", False)
     except Exception:
         done = False
-    if done or not WATERMARK:
-        return
-    font = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-    vf = (f"drawtext=fontfile={font}:text='{WATERMARK}':fontsize=40:fontcolor=white@0.75:"
-          f"borderw=3:bordercolor=black@0.45:x=w-tw-40:y=120")
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", f"{d}/reel.mp4", "-vf", vf, "-c:v", "libx264", "-preset", "medium",
-                    "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", f"{d}/wm.mp4"], check=True)
+    vf = "format=yuv420p"
+    if WATERMARK and not done:
+        font = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+        vf = (f"drawtext=fontfile={font}:text='{WATERMARK}':fontsize=40:fontcolor=white@0.75:"
+              f"borderw=3:bordercolor=black@0.45:x=w-tw-40:y=120,format=yuv420p")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", f"{d}/reel.mp4", "-vf", vf, *IG_ENC, f"{d}/wm.mp4"], check=True)
     os.replace(f"{d}/wm.mp4", f"{d}/reel.mp4")
-    print("Added the watermark")
+    print("Prepared for Instagram" + (" (watermark added)" if WATERMARK and not done else ""))
 
 def main():
     now = datetime.datetime.now(zoneinfo.ZoneInfo("Asia/Kolkata"))
@@ -39,7 +42,7 @@ def main():
         gh("release", "download", f"reel-{tag}", "--dir", d, "--pattern", "reel.mp4", "--pattern", "caption.txt",
            "--pattern", "script.json")
         caption = open(f"{d}/caption.txt", encoding="utf-8").read()
-        add_watermark_if_missing(d)
+        prepare_for_instagram(d)
         print(f"Posting {tag}...")
         notes, ig_error = [], None
         try:

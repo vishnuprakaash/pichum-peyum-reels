@@ -151,8 +151,8 @@ def build(scenes, timings, narration, out_mp4, work, date="", label=""):
     nframes = int(math.ceil(total * FPS))
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                            "-r", str(FPS), "-i", "-", "-i", narration, "-vf", f"ass={ass},format=yuv420p",
-                           "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-profile:v", "high",
-                           "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest", "-movflags", "+faststart", out_mp4],
+                           "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-profile:v", "high", "-level", "4.1", "-g", "60", "-keyint_min", "60",
+                           "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart", out_mp4],
                           stdin=subprocess.PIPE)
     starts = [s for s, _ in timings]
     def render(i, t):
