@@ -1,7 +1,7 @@
 """Daily job: script -> voice (first) -> frames -> animated reel. Writes out/<date>/."""
 import json, os, sys, datetime, zoneinfo
 from pathlib import Path
-from .config import DATA, TZ
+from .config import DATA, TZ, WATERMARK
 from . import script_gen, tts, video, topics
 
 def caption_for(reel):
@@ -21,6 +21,7 @@ def main():
 
     print("1/3 Script")
     reel = script_gen.make_script(today)
+    reel["watermarked"] = bool(WATERMARK)
     (out / "script.json").write_text(json.dumps(reel, ensure_ascii=False, indent=2), encoding="utf-8")
     print("   Topic:", reel["topic"])
 
