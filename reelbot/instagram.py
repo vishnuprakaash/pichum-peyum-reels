@@ -18,13 +18,20 @@ def post_reel(video_path, caption, ig_user_id=None, token=None):
         "media_type": "REELS", "upload_type": "resumable", "caption": caption,
         "share_to_feed": "true", "is_ai_generated": "true"}))
     cid = c["id"]
+    print("  container created", cid, "upload uri:", c.get("uri", "(none)"))
     # 2. upload bytes
     size = os.path.getsize(video_path)
     with open(video_path, "rb") as f:
-        _check(requests.post(f"{RUPLOAD}/{cid}", headers={**auth, "offset": "0", "file_size": str(size)}, data=f))
+        data = f.read()
+    up = c.get("uri") or f"{RUPLOAD}/{cid}"
+    r = requests.post(up, headers={**auth, "offset": "0", "file_size": str(size),
+                                   "Content-Type": "application/octet-stream"}, data=data, timeout=600)
+    print("  upload response:", r.status_code, r.text[:300])
+    _check(r)
     # 3. wait for processing
     for _ in range(40):
         s = _check(requests.get(f"{GRAPH}/{cid}", headers=auth, params={"fields": "status_code,status"}))
+        print("  processing:", s)
         if s.get("status_code") == "FINISHED":
             break
         if s.get("status_code") in ("ERROR", "EXPIRED"):
