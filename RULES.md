@@ -25,3 +25,7 @@ These rules are permanent. The script writer and the topic scorer read this file
 
 ## Cost
 12. **Completely free.** Gemini free tier only (no billing), free news feeds, code-drawn characters, GitHub Actions free minutes, direct upload to Instagram. Never add a paid service.
+
+## Instagram upload (lessons learned)
+13. **Encode every reel to Instagram's spec before upload:** H.264 High, level 4.1, yuv420p, 30 fps, keyframe every 2 s; AAC audio at **128 kbps, 48 kHz, stereo**. On 2026-12-12 a reel with 192 kbps mono audio was refused twice by Instagram's upload server (`400 ProcessingFailedError`, "Request processing failed"); re-encoding to this spec fixed it. The post step re-encodes every reel automatically, so never remove that step or raise the audio bitrate.
+14. **Upload to the `uri` Instagram returns with the container** (`Authorization: OAuth <token>`, `offset: 0`, `file_size`), never a hand-built upload address. On an upload refusal, check the video format first before changing the request.
