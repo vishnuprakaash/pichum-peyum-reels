@@ -39,7 +39,17 @@ def send_reel(video_path, caption):
                                        "width": 1080, "height": 1920}, files={"video": ("reel.mp4", f, "video/mp4")})
     return msg.get("message_id")
 
-if __name__ == "__main__":  # connection test: python -m reelbot.telegram
-    cid = chat_id()
-    _call("sendMessage", data={"chat_id": cid, "text": "Pottum Podiyum bot connected. Daily reels will arrive here at 7 PM."})
-    print("Test message sent to", cid)
+if __name__ == "__main__":  # python -m reelbot.telegram  (REEL_TAG=YYYY-MM-DD resends that reel)
+    tag = os.getenv("REEL_TAG", "").strip()
+    if tag:
+        import subprocess, tempfile
+        from .post import prepare_for_instagram
+        d = tempfile.mkdtemp()
+        subprocess.run(["gh", "release", "download", f"reel-{tag}", "--dir", d, "--pattern", "reel.mp4",
+                        "--pattern", "caption.txt", "--pattern", "script.json"], check=True)
+        prepare_for_instagram(d)
+        print("Sent reel", tag, "as message", send_reel(f"{d}/reel.mp4", open(f"{d}/caption.txt", encoding="utf-8").read()))
+    else:
+        cid = chat_id()
+        _call("sendMessage", data={"chat_id": cid, "text": "Pottum Podiyum bot connected. Daily reels will arrive here at 7 PM."})
+        print("Test message sent to", cid)

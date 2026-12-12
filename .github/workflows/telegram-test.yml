@@ -2,6 +2,11 @@ name: Test Telegram connection
 
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional: date of a reel to send (e.g. 2026-12-11). Leave empty for a test message."
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -15,10 +20,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
+      - if: inputs.tag != ''
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
       - name: Send a test message to the channel
         env:
           TG_BOT_KEY: ${{ secrets.TG_BOT_KEY }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          GH_TOKEN: ${{ github.token }}
+          REEL_TAG: ${{ inputs.tag }}
         run: python -m reelbot.telegram
       - name: Remember the chat
         run: |
