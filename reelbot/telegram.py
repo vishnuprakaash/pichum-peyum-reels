@@ -49,9 +49,11 @@ if __name__ == "__main__":  # python -m reelbot.telegram  (REEL_TAG=YYYY-MM-DD r
         from .post import prepare_for_instagram
         d = tempfile.mkdtemp()
         subprocess.run(["gh", "release", "download", f"reel-{tag}", "--dir", d, "--pattern", "reel.mp4",
-                        "--pattern", "caption.txt", "--pattern", "script.json"], check=True)
+                        "--pattern", "caption.txt", "--pattern", "script.json", "--pattern", "cover.png"], check=True)
         prepare_for_instagram(d)
-        print("Sent reel", tag, "as message", send_reel(f"{d}/reel.mp4", open(f"{d}/caption.txt", encoding="utf-8").read()))
+        cover = f"{d}/cover.png" if os.path.exists(f"{d}/cover.png") else None
+        head = f"Preview: posts to Instagram at 7:30 AM IST on {tag}.\n\n"
+        print("Sent reel", tag, "as message", send_reel(f"{d}/reel.mp4", head + open(f"{d}/caption.txt", encoding="utf-8").read(), cover))
     else:
         cid = chat_id()
         _call("sendMessage", data={"chat_id": cid, "text": "Pottum Podiyum bot connected. Daily reels will arrive here at 7 PM."})

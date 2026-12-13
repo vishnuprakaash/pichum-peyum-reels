@@ -84,6 +84,15 @@ jobs:
           if [ "$AUTO_POST" = "false" ]; then LABELS="reel"; else LABELS="reel,approved"; fi
           gh issue create --title "Reel for $D" --label "$LABELS" --body-file body.md
 
+      - if: steps.check.outputs.skip != 'true'
+        name: Send a preview to Telegram
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TG_BOT_KEY: ${{ secrets.TG_BOT_KEY }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: REEL_TAG=$(ls -1 out | sort | tail -1) python -m reelbot.telegram
+
       - if: always() && steps.check.outputs.skip != 'true'
         uses: actions/upload-artifact@v4
         with:

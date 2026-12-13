@@ -18,7 +18,7 @@ These rules are permanent. The script writer and the topic scorer read this file
 9. **No "AI-generated" label on the video.** Only Instagram's own AI flag is set on the post.
 
 ## Delivery
-10. Every reel posts to Instagram (@pottum.podiyum) at 7:30 AM IST (built at about 3:15 AM; if GitHub starts the build late, it posts as soon as it is ready), and the same video and caption are sent to Vishnu's private chat with the Telegram bot @pottumpodiyumbot.
+10. Every reel posts to Instagram (@pottum.podiyum) at 7:30 AM IST (built at about 3:15 AM; if GitHub starts the build late, it posts as soon as it is ready), and Vishnu's private chat with the Telegram bot @pottumpodiyumbot gets the video, cover and caption as a preview as soon as the reel is built, then a message with the Instagram link once it posts.
 
 ## Storage
 11. **Clean up every day** (9 PM IST): a reel's video, audio and script are deleted from GitHub 3 days after it posts (7 days if it never posted), build files after 2 days, and run logs after 14 days. TOPICS.md and the topic history are never deleted.
@@ -31,7 +31,7 @@ These rules are permanent. The script writer and the topic scorer read this file
 14. **Upload to the `uri` Instagram returns with the container** (`Authorization: OAuth <token>`, `offset: 0`, `file_size`), never a hand-built upload address. On an upload refusal, check the video format first before changing the request.
 
 ## Cover image
-15. **Every reel gets a matching click-bait cover image** (1080x1920), drawn in the reel's own character style: a short curiosity/shock headline in Malayalam, one big sticker (price, number or shock word), a yellow punch line, and the cast member's exaggerated face. Main text and the face stay inside Instagram's grid crop. Click-bait in style, never misleading about the topic. The cover is appended as the reel's last 0.2 s and set as the Instagram cover automatically, and it is sent to Telegram with the reel.
+15. **Every reel gets a matching click-bait cover image** (1080x1920), drawn in the reel's own character style: a short curiosity/shock headline in Malayalam, one big sticker (price, number or shock word), a yellow punch line, and the cast member's exaggerated face. Main text and the face stay inside Instagram's grid crop. Click-bait in style, never misleading about the topic. The cover is appended as the reel's last 0.2 s and set as the Instagram cover automatically, and it is sent to Telegram with the preview.
 
 ## Shareability
 16. **Make every reel worth sharing, without losing the base** (satire tone, one continuous story, the hook, the sign-off, viral scoring). Topic scoring and the script both use these five points:

@@ -90,8 +90,10 @@ def main():
             notes.append(f"Instagram post failed: {e}")
         if os.getenv("TG_BOT_KEY"):
             try:
-                telegram.send_reel(f"{d}/reel.mp4", caption, cover)
-                notes.append("Sent to Telegram.")
+                # the video and cover already went to Telegram as a preview when the reel was built
+                msg = f"Posted {tag}: {link}" if not ig_error else f"Instagram post for {tag} failed: {ig_error}"
+                telegram._call("sendMessage", data={"chat_id": telegram.chat_id(), "text": msg[:4000]})
+                notes.append("Told Telegram.")
                 print("Telegram: sent")
             except Exception as e:
                 notes.append(f"Telegram failed: {e}")
