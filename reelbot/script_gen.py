@@ -134,8 +134,8 @@ from a new angle, gets freshness 1 or 2:
 {chr(10).join(used) or 'none yet'}
 
 STEREOTYPE-BREAKING SLOT: {"Allowed today." if _stereo_ok(hist) else "Not today (one ran recently); do not include one."}
-If allowed, ONE of the 6 candidates may be an original, warm story that gently breaks a social stereotype or the
-"നാട്ടുകാർ എന്ത് പറയും" pressure (age, career, marriage, gender or appearance expectations), told with our own cast and an original plot,
+If allowed, ONE of the 6 candidates may be an original, warm story that gently breaks a stereotype of any kind
+(about age, career, gender, appearance, tradition, habits, who does what at home, and the like; social pressure is just one possible angle), told with our own cast and an original plot,
 satire base intact, never preachy, never copied from any existing reel. Use pillar "Breaking stereotypes" and headline "evergreen".
 It can be inspired by a headline, but does not need one.
 
@@ -207,8 +207,8 @@ WHAT MAKES IT SHAREABLE (weave these into the same continuous story; never bolt 
 Total spoken length 45 to 65 seconds (about 90 to 140 Malayalam words), before the sign-off.
 Write the way people in Kerala actually talk, not newspaper Malayalam.
 Before answering, read all the lines in order as one piece; if any line does not follow from the previous one, rewrite it.
-If the topic is a "Breaking stereotypes" story: tell it as an original, warm slice of life with our cast (who gets judged, what the
-neighbours say, how it quietly turns), funny first, the stereotype broken gently by the story itself, no lecture, no news claims needed.
+If the topic is a "Breaking stereotypes" story: tell it as an original, warm slice of life with our cast (a stereotype everyone
+assumes, and how the story quietly turns it upside down), funny first, the stereotype broken gently by the story itself, no lecture, no news claims needed.
 Only use facts stated in the headlines; keep claims general where details are unknown. In factual_claims, name the headline each claim comes from. Follow every guardrail. The sign-off ("{SIGN_OFF_ML}") is added automatically after your scenes."""
     r = retry(lambda: client().models.generate_content(
         model=TEXT_MODEL, contents=prompt,
