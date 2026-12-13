@@ -68,6 +68,9 @@ def main():
         return
     for iss in sorted(issues, key=lambda x: x["number"]):
         tag = iss["title"].split()[-1]          # "Reel for 2026-12-12" -> 2026-12-12
+        if tag > now.date().isoformat():
+            print(f"Reel for {tag} is for a later day; it posts at 7:30 AM IST that day.")
+            continue
         d = tempfile.mkdtemp()
         gh("release", "download", f"reel-{tag}", "--dir", d, "--pattern", "reel.mp4", "--pattern", "caption.txt",
            "--pattern", "script.json", "--pattern", "cover.png")
