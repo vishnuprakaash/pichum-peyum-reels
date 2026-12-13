@@ -9,14 +9,15 @@ def _check(r):
         raise RuntimeError(f"Instagram API error {r.status_code}: {r.text[:800]}")
     return r.json()
 
-def post_reel(video_path, caption, ig_user_id=None, token=None):
+def post_reel(video_path, caption, ig_user_id=None, token=None, thumb_offset=None):
     ig_user_id = ig_user_id or os.environ["IG_USER_ID"]
     token = token or os.environ["IG_ACCESS_TOKEN"]
     auth = {"Authorization": f"OAuth {token}"}
     # 1. container
     c = _check(requests.post(f"{GRAPH}/{ig_user_id}/media", headers=auth, data={
         "media_type": "REELS", "upload_type": "resumable", "caption": caption,
-        "share_to_feed": "true", "is_ai_generated": "true"}))
+        "share_to_feed": "true", "is_ai_generated": "true",
+        **({"thumb_offset": str(thumb_offset)} if thumb_offset is not None else {})}))
     cid = c["id"]
     print("  container created", cid, "upload uri:", c.get("uri", "(none)"))
     # 2. upload bytes

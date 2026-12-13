@@ -58,9 +58,9 @@ jobs:
           AUTO_POST: ${{ vars.AUTO_POST }}
         run: |
           D=$(ls -1 out | sort | tail -1)
-          gh release create "reel-$D" out/$D/reel.mp4 out/$D/caption.txt out/$D/script.json out/$D/narration.wav \
+          gh release create "reel-$D" out/$D/reel.mp4 out/$D/caption.txt out/$D/script.json out/$D/narration.wav $(ls out/$D/cover.png 2>/dev/null) \
             --title "Reel for $D" --notes "Daily reel. Review in the matching issue." || \
-          gh release upload "reel-$D" out/$D/reel.mp4 out/$D/caption.txt out/$D/script.json out/$D/narration.wav --clobber
+          gh release upload "reel-$D" out/$D/reel.mp4 out/$D/caption.txt out/$D/script.json out/$D/narration.wav $(ls out/$D/cover.png 2>/dev/null) --clobber
           URL="https://github.com/${{ github.repository }}/releases/download/reel-$D/reel.mp4"
           python -m reelbot.review out/$D/script.json "$URL" > body.md
           gh label create reel --color 5319e7 2>/dev/null || true

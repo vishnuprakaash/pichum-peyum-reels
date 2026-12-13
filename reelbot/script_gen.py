@@ -26,6 +26,16 @@ class Scene(BaseModel):
     on_screen_text: str = Field(description="Optional big sticker text for a price, number or short absurd phrase (max 4 words, Malayalam or English, e.g. '₹350'). Empty string if none.")
     motion: Motion = Field(description="Camera move: push_in for punchlines and the turn, pan for reveals, pull_out for absurd wide reveals.")
 
+class Cover(BaseModel):
+    line1: str = Field(description="Click-bait cover headline, part 1: max 3 words, Malayalam (a short brand/English word like GPay allowed). A curiosity question or shock, tied to the reel.")
+    line2: str = Field(description="Cover headline, part 2: max 3 words Malayalam, often ending in ? or !.")
+    sticker: str = Field(description="The single biggest hook on the cover: a number/price (e.g. '₹75,000') or 1-2 shock words. Max 10 characters.")
+    tag: str = Field(description="Short yellow punch line under the sticker, max 3 words Malayalam.")
+    character: Speaker = Field(description="Cast member whose face sells the cover, usually Unni.")
+    expression: Expression = Field(description="Exaggerated expression for the cover, usually shocked.")
+    location: Location
+    prop: Literal["none", "phone_buffering", "phone_message", "money"] = Field(description="Optional prop drawn beside the character.")
+
 class Reel(BaseModel):
     topic: str
     pillar: Literal["Roads and commute", "Kitchen economy", "Phone and scams", "Leaving Kerala", "Status and show", "Other live issue"]
@@ -36,6 +46,7 @@ class Reel(BaseModel):
     caption_ml: str = Field(description="One-line Malayalam hook for the Instagram caption.")
     caption_en: str = Field(description="English gloss of the hook.")
     hashtags: List[str] = Field(description="3 to 5 hashtags without spaces.")
+    cover: Cover = Field(description="A click-bait Instagram cover image that matches this reel's hook (never misleading about the topic).")
 
 def _history():
     return T.load()

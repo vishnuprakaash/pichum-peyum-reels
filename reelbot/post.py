@@ -26,6 +26,36 @@ def prepare_for_instagram(d):
     os.replace(f"{d}/wm.mp4", f"{d}/reel.mp4")
     print("Prepared for Instagram" + (" (watermark added)" if WATERMARK and not done else ""))
 
+COVER_SECONDS = 0.2   # the cover is appended as the last frames; Instagram uses that frame as the reel cover
+
+def find_cover(d, tag):
+    """cover.png from the release, else data/covers/<date>.png, else draw it from script.json."""
+    if os.path.exists(f"{d}/cover.png"):
+        return f"{d}/cover.png"
+    saved = os.path.join(os.path.dirname(__file__), "..", "data", "covers", f"{tag}.png")
+    if os.path.exists(saved):
+        return saved
+    try:
+        sc = json.load(open(f"{d}/script.json", encoding="utf-8"))
+        if sc.get("cover"):
+            from .cover import build
+            return build(sc["cover"], f"{d}/cover.png")
+    except Exception as e:
+        print("No cover:", e)
+    return None
+
+def append_cover(d, cover):
+    """Add the cover as the final 0.2 s; returns the cover's time in ms for Instagram's thumb_offset."""
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                f"{d}/reel.mp4"], capture_output=True, text=True, check=True).stdout.strip())
+    fc = (f"[1:v]scale=1080:1920,fps=30,format=yuv420p,setsar=1[c];[0:v]setsar=1[v];"
+          f"anullsrc=r=48000:cl=stereo:d={COVER_SECONDS}[s];[v][0:a][c][s]concat=n=2:v=1:a=1[ov][oa]")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", f"{d}/reel.mp4", "-loop", "1", "-t", str(COVER_SECONDS),
+                    "-i", cover, "-filter_complex", fc, "-map", "[ov]", "-map", "[oa]", *IG_ENC, f"{d}/wc.mp4"], check=True)
+    os.replace(f"{d}/wc.mp4", f"{d}/reel.mp4")
+    print("Cover appended")
+    return int((dur + COVER_SECONDS / 2) * 1000)
+
 def main():
     now = datetime.datetime.now(zoneinfo.ZoneInfo("Asia/Kolkata"))
     if os.getenv("GITHUB_EVENT_NAME") == "issues" and now.hour < 19:
@@ -40,13 +70,15 @@ def main():
         tag = iss["title"].split()[-1]          # "Reel for 2026-12-12" -> 2026-12-12
         d = tempfile.mkdtemp()
         gh("release", "download", f"reel-{tag}", "--dir", d, "--pattern", "reel.mp4", "--pattern", "caption.txt",
-           "--pattern", "script.json")
+           "--pattern", "script.json", "--pattern", "cover.png")
         caption = open(f"{d}/caption.txt", encoding="utf-8").read()
         prepare_for_instagram(d)
+        cover = find_cover(d, tag)
+        thumb = append_cover(d, cover) if cover else None
         print(f"Posting {tag}...")
         notes, ig_error = [], None
         try:
-            media_id, link = post_reel(f"{d}/reel.mp4", caption)
+            media_id, link = post_reel(f"{d}/reel.mp4", caption, thumb_offset=thumb)
             notes.append(f"Posted to Instagram: {link}")
             topics.mark_posted(tag, link)
             print("Instagram:", link)
@@ -55,7 +87,7 @@ def main():
             notes.append(f"Instagram post failed: {e}")
         if os.getenv("TG_BOT_KEY"):
             try:
-                telegram.send_reel(f"{d}/reel.mp4", caption)
+                telegram.send_reel(f"{d}/reel.mp4", caption, cover)
                 notes.append("Sent to Telegram.")
                 print("Telegram: sent")
             except Exception as e:

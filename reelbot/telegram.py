@@ -32,8 +32,11 @@ def chat_id():
     print(f"Bot is @{me.get('username')}; webhook: {wh.get('url') or 'none'}; pending updates: {wh.get('pending_update_count')}")
     raise RuntimeError("No Telegram chat found. Open the bot in Telegram, tap Start and send it any message, then run again.")
 
-def send_reel(video_path, caption):
+def send_reel(video_path, caption, cover=None):
     cap = caption if len(caption) <= 1024 else caption[:1020] + "..."
+    if cover:
+        with open(cover, "rb") as f:
+            _call("sendPhoto", data={"chat_id": chat_id(), "caption": "Cover"}, files={"photo": ("cover.png", f, "image/png")})
     with open(video_path, "rb") as f:
         msg = _call("sendVideo", data={"chat_id": chat_id(), "caption": cap, "supports_streaming": "true",
                                        "width": 1080, "height": 1920}, files={"video": ("reel.mp4", f, "video/mp4")})
