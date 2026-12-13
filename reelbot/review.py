@@ -10,7 +10,7 @@ def body(script_path, video_url):
                      for i, s in enumerate(r["scenes"], 1))
     claims = "\n".join(f"- {c}" for c in r["factual_claims"]) or "- none"
     rk = r.get("topic_ranking") or []
-    ranking = "\n".join(f"| {c['viral_score']} | {_c(c['topic'])} | {c['relatability']}/{c['shareability']}/{c['comedy_potential']}/{c['emotional_punch']}/{c['freshness']}/{c['safety']} | {_c(c['reason'])} |" for c in rk) or "| - | ranking unavailable | | |"
+    ranking = "\n".join(f"| {c['viral_score']} | {_c(c['topic'])} | {c['relatability']}/{c['shareability']}/{c['comedy_potential']}/{c['emotional_punch']}/{c.get('usefulness','-')}/{c.get('conversation','-')}/{c.get('curiosity','-')}/{c['freshness']}/{c['safety']} | {_c(c['reason'])} |" for c in rk) or "| - | ranking unavailable | | |"
     cap = open(script_path.replace("script.json", "caption.txt"), encoding="utf-8").read()
     return f"""**Watch the reel:** {video_url}
 
@@ -23,7 +23,7 @@ Add the label **approved** to this issue (GitHub app: open the issue, tap Labels
 To skip today, close the issue.
 
 ### Topic ranking (viral potential)
-| Score | Topic | Relatable/Share/Comedy/Punch/Fresh/Safe | Why |
+| Score | Topic | Relatable/Share/Comedy/Emotion/Useful/Talk/Curious/Fresh/Safe | Why |
 |---|---|---|---|
 {ranking}
 

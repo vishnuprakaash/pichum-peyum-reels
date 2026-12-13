@@ -9,7 +9,7 @@ These rules are permanent. The script writer and the topic scorer read this file
 4. Ends with the fixed sign-off: "ഇതൊക്കെ ചുമ്മാ പൊട്ടും പൊടിയും ആണ് കേട്ടോ... പക്ഷേ പെറുക്കി വെച്ചാൽ കാര്യമുണ്ട്. നാളെ ഇനിയും പെറുക്കാം." ("It's all just bits and crumbs, really... but gather them up and they add up. We'll pick up more tomorrow."). It plays on the channel name: the small scraps of daily life look like nothing, but picked up together they tell you something. "We'll pick up more tomorrow" is the only nudge to follow the page: implicit, never an explicit "follow us". Scripts must never ask viewers to follow, like or subscribe.
 
 ## Topics
-5. **Score before choosing.** Every day, the best candidate topics from the news are scored for viral potential (relatable, shareable, funny, emotional punch, fresh, safe). The top safe topic becomes the reel.
+5. **Score before choosing.** Every day, the best candidate topics from the news are scored for viral potential (relatable, shareable, funny, emotion, useful, conversation-starting, curiosity, fresh, safe; see rule 16). The top safe topic becomes the reel.
 6. **No repeats.** A topic that repeats or closely resembles anything in [TOPICS.md](TOPICS.md) scores as stale and is not chosen. The same story told from a new angle counts as a repeat.
 7. All guardrails in `prompts/channel_bible.md` apply (no communal angles, no named private people, no jokes about victims, no party names).
 
@@ -32,3 +32,11 @@ These rules are permanent. The script writer and the topic scorer read this file
 
 ## Cover image
 15. **Every reel gets a matching click-bait cover image** (1080x1920), drawn in the reel's own character style: a short curiosity/shock headline in Malayalam, one big sticker (price, number or shock word), a yellow punch line, and the cast member's exaggerated face. Main text and the face stay inside Instagram's grid crop. Click-bait in style, never misleading about the topic. The cover is appended as the reel's last 0.2 s and set as the Instagram cover automatically, and it is sent to Telegram with the reel.
+
+## Shareability
+16. **Make every reel worth sharing, without losing the base** (satire tone, one continuous story, the hook, the sign-off, viral scoring). Topic scoring and the script both use these five points:
+    - **Emotion:** humour first; surprise, nostalgia (old times vs now), happiness or inspiration only where it fits naturally.
+    - **Usefulness:** one concrete takeaway (money-saving tip, important info, a right or a fix), told in Unni's voice as part of the story.
+    - **Conversation starter:** the story ends just before the sign-off on a natural rhetorical line ("have you done this too?", "whose side are you on?", old times vs now). Never an explicit "comment", "like", "share" or "follow" ask.
+    - **Curiosity:** one "most people don't know this" fact or "the real reason behind it", taken from the news only.
+    - **Simplicity:** everyday language, one clear message, attractive visuals, short and engaging.

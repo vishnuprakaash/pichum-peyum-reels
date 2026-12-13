@@ -92,7 +92,10 @@ class TopicScore(BaseModel):
     relatability: int = Field(description="1-10: how directly it touches daily life of Malayalis aged 18-40.")
     shareability: int = Field(description="1-10: would people tag friends, send it to the family group, or argue in comments?")
     comedy_potential: int = Field(description="1-10: how much absurdity Unni's deadpan can find in it.")
-    emotional_punch: int = Field(description="1-10: strength of the quiet harsh truth or ache it can end on.")
+    emotional_punch: int = Field(description="1-10: emotion it can carry besides the laugh: surprise, nostalgia (old times vs now), quiet happiness, inspiration, or the harsh truth it ends on.")
+    usefulness: int = Field(description="1-10: does the viewer walk away with something useful (a money-saving tip, important info, a right they didn't know, how to avoid a scam)?")
+    conversation: int = Field(description="1-10: will it start a conversation in comments: 'have you done this too?', 'whose side are you on?', old times vs now?")
+    curiosity: int = Field(description="1-10: is there a 'most people don't know this' fact or 'the real reason behind it' to reveal?")
     freshness: int = Field(description="1-10: talked about today, not already done to death, and not a repeat of a recent reel.")
     safety: int = Field(description="1-10: 10 = no guardrail risk; low if it involves victims, deaths, communal angles, named private people, court-pending cases or party fights.")
     hook_idea: str = Field(description="A possible opening line in Malayalam that would stop the scroll.")
@@ -101,7 +104,8 @@ class TopicScore(BaseModel):
 class TopicRanking(BaseModel):
     candidates: List[TopicScore] = Field(description="The 6 most promising issues from the headlines, scored honestly.")
 
-WEIGHTS = {"relatability": 0.25, "shareability": 0.25, "comedy_potential": 0.2, "emotional_punch": 0.1, "freshness": 0.2}
+WEIGHTS = {"relatability": 0.2, "shareability": 0.1, "comedy_potential": 0.15, "emotional_punch": 0.1,
+           "usefulness": 0.1, "conversation": 0.1, "curiosity": 0.1, "freshness": 0.15}
 
 def viral_score(c: dict) -> float:
     base = sum(c[k] * w for k, w in WEIGHTS.items())
@@ -126,7 +130,10 @@ from a new angle, gets freshness 1 or 2:
 
 TASK: You are the channel's editor deciding what goes viral on Malayalam Instagram today.
 Pick the 6 most promising issues from the headlines for a Pottum Podiyum reel and score each one honestly (do not inflate scores).
-Viral reels here are ones people forward to the family WhatsApp group, tag a friend on, or argue about in comments."""
+Viral reels here are ones people forward to the family WhatsApp group, tag a friend on, or argue about in comments.
+People share what makes them feel something (laugh, surprise, nostalgia, happiness, inspiration), what is useful (saves money,
+important info, teaches something), what starts a conversation, what reveals something most people don't know, and what is simple
+to get in one watch. Satire stays the base: a useful but humourless topic is not a Pottum Podiyum reel."""
     r = retry(lambda: client().models.generate_content(
         model=TEXT_MODEL, contents=prompt,
         config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=TopicRanking, temperature=0.4)),
@@ -178,6 +185,12 @@ THE HOOK: scene 1 is the hook, the first 3 seconds that decide whether people ke
 specific, slightly absurd statement or question about today's topic (a number, a contradiction, a confession by Unni), never a greeting,
 never "today let's talk about", never the channel name. The hook must also be the first sentence of the story: scene 2 continues
 directly from it, so the flow is never broken. Keep the hook under 12 words.
+WHAT MAKES IT SHAREABLE (weave these into the same continuous story; never bolt them on, never lose the satire):
+- Emotion: the laugh comes first; let surprise, nostalgia (how it was in our time vs now), warmth or a small inspiring note show up only where it fits.
+- Usefulness: leave the viewer with one concrete takeaway they can use (a right, a money-saving point, what to do when it happens to them), said in Unni's voice as part of the story.
+- Curiosity: include one "most people don't know this" fact or "the real reason behind it", taken only from the headlines.
+- Conversation: end the story (just before the sign-off) on a line that makes people want to reply, like Unni wondering aloud "have you been through this too?" or "whose side are you on?". It must stay a natural rhetorical line, never an explicit "comment below", "like", "share" or "follow".
+- Simplicity: everyday words, one clear message, short sentences.
 Total spoken length 45 to 65 seconds (about 90 to 140 Malayalam words), before the sign-off.
 Write the way people in Kerala actually talk, not newspaper Malayalam.
 Before answering, read all the lines in order as one piece; if any line does not follow from the previous one, rewrite it.
