@@ -24,26 +24,41 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - name: Skip if today's reel was already made early
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          D="${{ github.event.inputs.date }}"; [ -z "$D" ] && D=$(TZ=Asia/Kolkata date +%F)
+          if [ "${{ github.event_name }}" = "schedule" ] && gh api "repos/${{ github.repository }}/releases/tags/reel-$D" >/dev/null 2>&1; then
+            echo "Reel for $D already exists; not making another."; echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.check.outputs.skip != 'true'
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
 
-      - name: Install ffmpeg and Malayalam fonts
+      - if: steps.check.outputs.skip != 'true'
+        name: Install ffmpeg and Malayalam fonts
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core
           fc-cache -f
 
-      - run: pip install -r requirements.txt
+      - if: steps.check.outputs.skip != 'true'
+        run: pip install -r requirements.txt
 
-      - name: Make the reel (script, voice, frames, animation)
+      - if: steps.check.outputs.skip != 'true'
+        name: Make the reel (script, voice, frames, animation)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           REEL_DATE: ${{ github.event.inputs.date }}
         run: python -m reelbot.make
 
-      - name: Save history and character sheets
+      - if: steps.check.outputs.skip != 'true'
+        name: Save history and character sheets
         run: |
           git config user.name "pottum-podiyum-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -52,7 +67,8 @@ jobs:
           git pull --rebase -q
           git push
 
-      - name: Publish the reel for review
+      - if: steps.check.outputs.skip != 'true'
+        name: Publish the reel for review
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AUTO_POST: ${{ vars.AUTO_POST }}
@@ -68,8 +84,8 @@ jobs:
           if [ "$AUTO_POST" = "false" ]; then LABELS="reel"; else LABELS="reel,approved"; fi
           gh issue create --title "Reel for $D" --label "$LABELS" --body-file body.md
 
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - if: always() && steps.check.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
         with:
           name: reel-output
           path: out/
