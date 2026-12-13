@@ -2,7 +2,7 @@ name: Clean up storage
 
 on:
   schedule:
-    - cron: "30 15 * * *"   # 9:00 PM IST, after the 7 PM post
+    - cron: "30 15 * * *"   # 9:00 PM IST
   workflow_dispatch:
 
 permissions:

@@ -2,7 +2,7 @@ name: Post approved reels
 
 on:
   schedule:
-    - cron: "30 13 * * *"   # 7:00 PM IST every day
+    - cron: "0 2 * * *"     # 7:30 AM IST every day
   issues:
     types: [labeled]
   workflow_dispatch:

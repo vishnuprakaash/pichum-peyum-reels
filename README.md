@@ -4,14 +4,14 @@ Every day this repo makes one Malayalam satire reel narrated by Unni and posts i
 
 | Time (IST) | What happens |
 |---|---|
-| 3:00 PM | **Make**: reads today's Kerala and India headlines from Google News, scores the 6 best topics for viral potential (relatable, shareable, funny, emotional punch, fresh, safe) and picks the top one, writes the script with a scroll-stopping hook that flows into the story in the channel bible's voice (Gemini, free tier), makes the voice first (Gemini TTS, free tier, one fixed voice per character), then animates code-drawn 2D characters over the audio: lips move with the voice, eyes blink, camera moves, crossfades, Malayalam captions, price stickers and the @pottum.podiyum watermark (change it with `WATERMARK` in `reelbot/config.py`). The post is marked as AI-generated in Instagram's own label, with no mark on the video itself. |
-| 3:15 PM | **Record**: a GitHub issue "Reel for <date>" with the video link, full script with English, the facts used and the caption. It's already approved, so nothing is needed from you. |
-| 7:00 PM | **Post**: every reel labelled `approved` is uploaded straight from GitHub to Instagram as a Reel, marked AI-generated. Approving after 7 PM posts right away. Closing the issue skips the day. The same video and caption are also sent to your Telegram bot chat. |
+| 3:13 AM | **Make**: reads today's Kerala and India headlines from Google News, scores the 6 best topics for viral potential (relatable, shareable, funny, emotional punch, fresh, safe) and picks the top one, writes the script with a scroll-stopping hook that flows into the story in the channel bible's voice (Gemini, free tier), makes the voice first (Gemini TTS, free tier, one fixed voice per character), then animates code-drawn 2D characters over the audio: lips move with the voice, eyes blink, camera moves, crossfades, Malayalam captions, price stickers and the @pottum.podiyum watermark (change it with `WATERMARK` in `reelbot/config.py`). The post is marked as AI-generated in Instagram's own label, with no mark on the video itself. |
+| 3:30 AM | **Record**: a GitHub issue "Reel for <date>" with the video link, full script with English, the facts used and the caption. It's already approved, so nothing is needed from you. |
+| 7:30 AM | **Post**: every reel labelled `approved` is uploaded straight from GitHub to Instagram as a Reel, marked AI-generated. Approving (or a late build) after 7:30 AM posts right away. Closing the issue skips the day. The same video and caption are also sent to your Telegram bot chat. |
 | 9:00 PM | **Clean up**: deletes reel media 3 days after posting (7 if never posted), build files after 2 days, run logs after 14 days. The topic log is kept. |
 
 **Cost: ₹0.** Gemini's free tier covers one script and about 10 voice lines a day, the news comes from free RSS feeds, the characters are drawn by code (no image AI), GitHub Actions is free (about 5 minutes a day of the 2,000 free minutes a month), and the video is uploaded directly to Instagram, so no hosting is needed.
 
-Reels post automatically. To stop a reel, close its issue before 7 PM IST. To switch to approving each reel by hand, set the repository variable `AUTO_POST` to `false`; then add the label `approved` to post one.
+Reels post automatically. To stop a reel, close its issue before 7:30 AM IST. To switch to approving each reel by hand, set the repository variable `AUTO_POST` to `false`; then add the label `approved` to post one.
 
 ## Rules and topic log
 * [RULES.md](RULES.md): the channel's standing rules. The pipeline reads them on every run.

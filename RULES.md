@@ -18,7 +18,7 @@ These rules are permanent. The script writer and the topic scorer read this file
 9. **No "AI-generated" label on the video.** Only Instagram's own AI flag is set on the post.
 
 ## Delivery
-10. Every reel posts to Instagram (@pottum.podiyum) at 7 PM IST, and the same video and caption are sent to Vishnu's private chat with the Telegram bot @pottumpodiyumbot.
+10. Every reel posts to Instagram (@pottum.podiyum) at 7:30 AM IST (built at about 3:15 AM; if GitHub starts the build late, it posts as soon as it is ready), and the same video and caption are sent to Vishnu's private chat with the Telegram bot @pottumpodiyumbot.
 
 ## Storage
 11. **Clean up every day** (9 PM IST): a reel's video, audio and script are deleted from GitHub 3 days after it posts (7 days if it never posted), build files after 2 days, and run logs after 14 days. TOPICS.md and the topic history are never deleted.

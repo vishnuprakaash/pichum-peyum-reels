@@ -1,4 +1,4 @@
-"""Posts every open, approved reel issue. Run by the 7 PM IST schedule or when an issue is labelled."""
+"""Posts every open, approved reel issue. Run by the 7:30 AM IST schedule or when an issue is labelled."""
 import datetime, json, os, subprocess, sys, zoneinfo, tempfile, glob
 from .instagram import post_reel
 from . import topics, telegram
@@ -58,8 +58,8 @@ def append_cover(d, cover):
 
 def main():
     now = datetime.datetime.now(zoneinfo.ZoneInfo("Asia/Kolkata"))
-    if os.getenv("GITHUB_EVENT_NAME") == "issues" and now.hour < 19:
-        print("Approved early; the 7 PM IST run will post it.")
+    if os.getenv("GITHUB_EVENT_NAME") == "issues" and (now.hour, now.minute) < (7, 30):
+        print("Approved early; the 7:30 AM IST run will post it.")
         return
     issues = json.loads(gh("issue", "list", "--label", "approved", "--label", "reel", "--state", "open",
                            "--json", "number,title"))

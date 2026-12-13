@@ -2,7 +2,7 @@ name: Make daily reel
 
 on:
   schedule:
-    - cron: "30 9 * * *"   # 3:00 PM IST every day
+    - cron: "43 21 * * *"  # 3:13 AM IST every day (4+ hours before the 7:30 AM post, to absorb GitHub schedule delays)
   workflow_dispatch:
     inputs:
       date:
