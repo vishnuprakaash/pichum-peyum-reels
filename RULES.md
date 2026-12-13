@@ -40,3 +40,6 @@ These rules are permanent. The script writer and the topic scorer read this file
     - **Conversation starter:** the story ends just before the sign-off on a natural rhetorical line ("have you done this too?", "whose side are you on?", old times vs now). Never an explicit "comment", "like", "share" or "follow" ask.
     - **Curiosity:** one "most people don't know this" fact or "the real reason behind it", taken from the news only.
     - **Simplicity:** everyday language, one clear message, attractive visuals, short and engaging.
+
+## Stereotype-breaking stories (mildly)
+17. Now and then (at most one reel in any 5 days, never every reel), the topic pool includes an original, warm story that gently breaks a social stereotype or the "നാട്ടുകാർ എന്ത് പറയും" (what will people say) pressure: age, career, marriage, gender or appearance expectations. Told with our own cast and original plots, satire base intact, funny first, never preachy. It is scored like any other topic and only wins when it scores best. Reference reels Vishnu shares are inspiration only, never copied.

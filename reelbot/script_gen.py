@@ -38,7 +38,7 @@ class Cover(BaseModel):
 
 class Reel(BaseModel):
     topic: str
-    pillar: Literal["Roads and commute", "Kitchen economy", "Phone and scams", "Leaving Kerala", "Status and show", "Other live issue"]
+    pillar: Literal["Roads and commute", "Kitchen economy", "Phone and scams", "Leaving Kerala", "Status and show", "Breaking stereotypes", "Other live issue"]
     why_today: str = Field(description="One sentence on the news hook and why it is live today.")
     factual_claims: List[str] = Field(description="Every factual claim the script relies on, each with the source it came from.")
     risk_notes: str = Field(description="Anything a human reviewer should double-check (named public figures, court cases, sensitive groups). Write 'none' if nothing.")
@@ -87,7 +87,7 @@ def research(today: str) -> tuple[str, list]:
 
 class TopicScore(BaseModel):
     topic: str = Field(description="The issue in one line, tied to a specific headline.")
-    headline: str = Field(description="The headline it comes from, copied exactly.")
+    headline: str = Field(description="The headline it comes from, copied exactly, or 'evergreen' for a stereotype-breaking story idea.")
     pillar: str
     relatability: int = Field(description="1-10: how directly it touches daily life of Malayalis aged 18-40.")
     shareability: int = Field(description="1-10: would people tag friends, send it to the family group, or argue in comments?")
@@ -111,6 +111,11 @@ def viral_score(c: dict) -> float:
     base = sum(c[k] * w for k, w in WEIGHTS.items())
     return round(base if c["safety"] >= 6 else base * 0.3, 2)   # unsafe topics sink to the bottom
 
+STEREO_GAP = 5   # at most one stereotype-breaking reel in any 5 days: occasional, never every reel
+
+def _stereo_ok(hist) -> bool:
+    return not any(h.get("pillar") == "Breaking stereotypes" for h in hist[-(STEREO_GAP - 1):])
+
 def rank_topics(today: str, research_notes: str) -> list:
     bible = (PROMPTS / "channel_bible.md").read_text(encoding="utf-8")
     hist = _history()
@@ -127,6 +132,12 @@ TODAY'S HEADLINES:
 USED TOPICS (every reel made so far). Any candidate that repeats or closely resembles one of these, including the same story
 from a new angle, gets freshness 1 or 2:
 {chr(10).join(used) or 'none yet'}
+
+STEREOTYPE-BREAKING SLOT: {"Allowed today." if _stereo_ok(hist) else "Not today (one ran recently); do not include one."}
+If allowed, ONE of the 6 candidates may be an original, warm story that gently breaks a social stereotype or the
+"നാട്ടുകാർ എന്ത് പറയും" pressure (age, career, marriage, gender or appearance expectations), told with our own cast and an original plot,
+satire base intact, never preachy, never copied from any existing reel. Use pillar "Breaking stereotypes" and headline "evergreen".
+It can be inspired by a headline, but does not need one.
 
 TASK: You are the channel's editor deciding what goes viral on Malayalam Instagram today.
 Pick the 6 most promising issues from the headlines for a Pottum Podiyum reel and score each one honestly (do not inflate scores).
@@ -145,6 +156,8 @@ to get in one watch. Satire stays the base: a useful but humourless topic is not
         if past and sim >= 0.5:          # backstop in code: near-repeats can never win
             c["freshness"] = min(c["freshness"], 2)
             c["reason"] = f"Too close to {past['date']}: {past['topic']}. " + c["reason"]
+        if c.get("pillar") == "Breaking stereotypes" and not _stereo_ok(hist):
+            c["freshness"] = min(c["freshness"], 2)
         c["viral_score"] = viral_score(c)
     cands.sort(key=lambda c: c["viral_score"], reverse=True)
     for c in cands:
@@ -194,6 +207,8 @@ WHAT MAKES IT SHAREABLE (weave these into the same continuous story; never bolt 
 Total spoken length 45 to 65 seconds (about 90 to 140 Malayalam words), before the sign-off.
 Write the way people in Kerala actually talk, not newspaper Malayalam.
 Before answering, read all the lines in order as one piece; if any line does not follow from the previous one, rewrite it.
+If the topic is a "Breaking stereotypes" story: tell it as an original, warm slice of life with our cast (who gets judged, what the
+neighbours say, how it quietly turns), funny first, the stereotype broken gently by the story itself, no lecture, no news claims needed.
 Only use facts stated in the headlines; keep claims general where details are unknown. In factual_claims, name the headline each claim comes from. Follow every guardrail. The sign-off ("{SIGN_OFF_ML}") is added automatically after your scenes."""
     r = retry(lambda: client().models.generate_content(
         model=TEXT_MODEL, contents=prompt,
