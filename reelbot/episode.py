@@ -8,7 +8,7 @@ from typing import List
 import soundfile as sf
 from pydantic import BaseModel, Field
 from google.genai import types
-from .config import TEXT_MODEL, PROMPTS, DATA, ROOT, TZ, WATERMARK, SIGN_OFF_ML, SIGN_OFF_EN
+from .config import TEXT_MODEL, PROMPTS, DATA, ROOT, TZ, WATERMARK
 from .gemini import client, retry
 from .script_gen import Scene, Cover
 from . import tts, video, align, thumb
@@ -18,6 +18,9 @@ SERIAL_FILE = PROMPTS / f"serial_{SERIAL}.md"
 LOG = DATA / f"serial_{SERIAL}.json"
 SERIES_ML = "അപ്പുവിന്റെ പൈപ്പ് ഡ്രീം"
 SERIES_EN = "Appu's Pipe Dream"
+# Serial sign-off (Vishnu, 2026-12-14): YouTube only, episodes are not daily, so "next part" instead of "tomorrow".
+SIGN_OFF_ML = "ഇതൊക്കെ ചുമ്മാ പൊട്ടും പൊടിയും ആണ് കേട്ടോ... <short pause> പക്ഷേ പെറുക്കി വെച്ചാൽ കാര്യമുണ്ട്. അടുത്ത ഭാഗവും പെറുക്കാൻ subscribe ചെയ്യാം."
+SIGN_OFF_EN = "It's all just bits and crumbs, really... but gather them up and they add up. Subscribe to pick up the next part too."
 MIN_WORDS, MAX_WORDS = 520, 800      # about 4.5 to 6 minutes of Unni's pace
 
 class Episode(BaseModel):
@@ -152,6 +155,7 @@ def main():
     print(f"1/4 Script: {SERIES_EN}, episode {n}")
     if sj.exists():                      # resumed run: keep the script the cached voice takes were made from
         ep = json.loads(sj.read_text(encoding="utf-8")); print("   reusing the script from the earlier run")
+        ep["scenes"][-1].update(line_ml=SIGN_OFF_ML, line_en=SIGN_OFF_EN)   # always the current sign-off
     else:
         ep = write(n).model_dump()
         ep["scenes"].append({"speaker": "Unni", "line_ml": SIGN_OFF_ML, "line_en": SIGN_OFF_EN, "location": "verandah",
