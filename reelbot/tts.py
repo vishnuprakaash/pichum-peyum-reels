@@ -120,7 +120,7 @@ def narrate(scenes, out_dir, gap_between_speakers=0.35, final_gap_s=0.8):
             runs.append((sc["speaker"], [i]))
     parts, timings, t = [], [None] * len(scenes), 0.0
     for r, (spk, idxs) in enumerate(runs):
-        text = " ".join(scenes[i]["line_ml"].strip() for i in idxs)
+        text = " ".join(scenes[i]["line_ml"].strip() for i in idxs).replace("/", ", ")  # "follow/subscribe" read as two words
         print(f"Voice take {r+1}/{len(runs)} ({spk}, {len(idxs)} line(s))")
         a = speak(text, spk)
         sf.write(f"{out_dir}/take_{r+1:02d}.wav", a, SR)

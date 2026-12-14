@@ -6,7 +6,7 @@ These rules are permanent. The script writer and the topic scorer read this file
 1. **One continuous story.** The narration is one coherent piece with a clear flow of meaning, told by Unni like a friend recounting something. Every sentence follows from the one before. Never separate lines or jokes stitched together.
 2. **Hook opening.** The first line is a short (under 12 words), scroll-stopping opener: a surprising number, a contradiction, a question, or Unni confessing something. Never a greeting, never "today let's talk about", never the channel name. The hook is also the first sentence of the story, so the flow is never broken.
 3. Cast members speak only right after Unni sets them up, in one short sentence, and Unni picks up straight after.
-4. Ends with the fixed sign-off: "ഇതൊക്കെ ചുമ്മാ പൊട്ടും പൊടിയും ആണ് കേട്ടോ... പക്ഷേ പെറുക്കി വെച്ചാൽ കാര്യമുണ്ട്. നാളെ ഇനിയും പെറുക്കാം." ("It's all just bits and crumbs, really... but gather them up and they add up. We'll pick up more tomorrow."). It plays on the channel name: the small scraps of daily life look like nothing, but picked up together they tell you something. "We'll pick up more tomorrow" is the only nudge to follow the page: implicit, never an explicit "follow us". Scripts must never ask viewers to follow, like or subscribe.
+4. Ends with the fixed sign-off: "ഇതൊക്കെ ചുമ്മാ പൊട്ടും പൊടിയും ആണ് കേട്ടോ... പക്ഷേ പെറുക്കി വെച്ചാൽ കാര്യമുണ്ട്. നാളെയും പെറുക്കാൻ follow/subscribe ചെയ്യാം." ("It's all just bits and crumbs, really... but gather them up and they add up. Follow/subscribe to pick up more tomorrow too."). It plays on the channel name: the small scraps of daily life look like nothing, but picked up together they tell you something. "follow/subscribe" covers both Instagram and YouTube Shorts (changed by Vishnu on 2026-12-14). This closing line is the ONLY explicit follow/subscribe ask: the script itself never asks viewers to follow, like, share or subscribe.
 
 ## Topics
 5. **Score before choosing.** Every day, the best candidate topics from the news are scored for viral potential (relatable, shareable, funny, emotion, useful, conversation-starting, curiosity, fresh, safe; see rule 16). The top safe topic becomes the reel.
@@ -37,7 +37,7 @@ These rules are permanent. The script writer and the topic scorer read this file
 16. **Make every reel worth sharing, without losing the base** (satire tone, one continuous story, the hook, the sign-off, viral scoring). Topic scoring and the script both use these five points:
     - **Emotion:** humour first; surprise, nostalgia (old times vs now), happiness or inspiration only where it fits naturally.
     - **Usefulness:** one concrete takeaway (money-saving tip, important info, a right or a fix), told in Unni's voice as part of the story.
-    - **Conversation starter:** the story ends just before the sign-off on a natural rhetorical line ("have you done this too?", "whose side are you on?", old times vs now). Never an explicit "comment", "like", "share" or "follow" ask.
+    - **Conversation starter:** the story ends just before the sign-off on a natural rhetorical line ("have you done this too?", "whose side are you on?", old times vs now). Never an explicit "comment", "like", "share" or "follow" ask inside the story (the sign-off's follow/subscribe line is the only one).
     - **Curiosity:** one "most people don't know this" fact or "the real reason behind it", taken from the news only.
     - **Simplicity:** everyday language, one clear message, attractive visuals, short and engaging.
 
