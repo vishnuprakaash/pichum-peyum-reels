@@ -55,10 +55,13 @@ def head(name, expr="neutral", mouth=0, eyes="open", look=0.0):
     outline = [(0, -150)] + face_half[1:] + [(-x, y) for x, y in reversed(face_half[1:-1])]
     # hair behind the head
     st = s["style"]
-    if st in ("plait", "bun", "tied"):
+    if st in ("plait", "tied"):
         cv.shape([(0, -168), (96, -150), (140, -80), (146, 20), (128, 90), (-128, 90), (-146, 20), (-140, -80), (-96, -150)], hair, shade=0.35)
     if st == "bun":
-        cv.oval(-58, -232, 58, -136, hair, shade=0.4)
+        cv.shape([(0, -160), (90, -146), (128, -80), (132, -10), (-132, -10), (-128, -80), (-90, -146)], darker(hair, 0.9), shade=0.35)
+    if st == "bun":
+        cv.oval(-46, -214, 46, -140, darker(hair, 0.93), shade=0.45, depth=10)
+        cv.stroke([(-30, -190), (0, -204), (30, -190)], (190, 188, 182, 255), 2)
     if st == "tied":
         cv.shape([(110, -60), (172, 0), (178, 110), (150, 200), (120, 150), (128, 40)], hair, shade=0.4)
     # ears
@@ -341,9 +344,9 @@ def body(name, pose="rest", scarf=None):
         cv.stroke([(sw * 0.5, y_waist + 30), (sw * 0.94, y_waist + 40)], top2, 8)
     elif T == "jacket":
         cv.stroke([(0, y_sh + 40), (2, y_hip + 30)], darker(top, 0.5), 3)
-        cv.shape([(-60, y_sh - 30), (0, y_sh + 40), (60, y_sh - 30), (0, y_sh + 120)], top2, shade=0.1, depth=4)
+        cv.shape([(-44, y_sh - 28), (44, y_sh - 28), (30, y_sh + 40), (0, y_sh + 80), (-30, y_sh + 40)], top2, smooth=False, shade=0.1, depth=4)
         for sg in (-1, 1):
-            cv.shape([(sg * 20, y_sh + 40), (sg * 90, y_sh - 26), (sg * 120, y_sh + 10), (sg * 46, y_sh + 200)], darker(top, 0.85), shade=0.2, depth=8)
+            cv.shape([(sg * 22, y_sh + 50), (sg * 62, y_sh - 26), (sg * 82, y_sh - 6), (sg * 40, y_sh + 150)], darker(top, 0.85), smooth=False, shade=0.2, depth=6)
     # accessories on the body
     if "dupatta" in s["acc"]:
         dup = hexc("#e2b23c")
@@ -354,8 +357,11 @@ def body(name, pose="rest", scarf=None):
         cv.stroke([(-36, y_sh - 20), (0, y_sh + 26), (36, y_sh - 20)], (226, 186, 90, 255), 3)
     if "scarf" in s["acc"] or scarf:
         col = scarf or (196, 52, 44, 255)
+        cv.shape([(-70, y_sh - 34), (0, y_sh - 10), (70, y_sh - 34), (80, y_sh - 10), (0, y_sh + 14), (-80, y_sh - 10)], darker(col, 0.85), smooth=False, shade=0.2, depth=6)
         for sg in (-1, 1):
-            cv.shape([(sg * 40, y_sh - 36), (sg * 96, y_sh - 20), (sg * 90, y_waist - 60), (sg * 48, y_waist - 50), (sg * 30, y_sh + 40)], col, shade=0.3, depth=12)
+            cv.shape([(sg * 40, y_sh - 34), (sg * 96, y_sh - 22), (sg * 92, y_waist - 70), (sg * 100, y_waist - 40), (sg * 46, y_waist - 42), (sg * 40, y_sh + 20)],
+                     col, smooth=False, shade=0.22, light=0.1, depth=8)
+            cv.stroke([(sg * 48, y_waist - 50), (sg * 98, y_waist - 50)], lighter(col, 0.35), 3, smooth=False)
     if "towel" in s["acc"]:
         cv.shape([(sw * 0.4, y_sh - 30), (sw * 1.05, y_sh), (sw * 1.12, y_sh + 120), (sw * 0.85, y_sh + 130), (sw * 0.7, y_sh + 20)], (246, 244, 238, 255), shade=0.25, depth=10)
         cv.stroke([(sw * 0.85, y_sh + 110), (sw * 1.1, y_sh + 104)], (200, 70, 60, 255), 4)
