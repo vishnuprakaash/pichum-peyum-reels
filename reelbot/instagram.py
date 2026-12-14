@@ -9,14 +9,18 @@ def _check(r):
         raise RuntimeError(f"Instagram API error {r.status_code}: {r.text[:800]}")
     return r.json()
 
-def post_reel(video_path, caption, ig_user_id=None, token=None, thumb_offset=None):
-    """Retries the upload with a fresh container; the last try leaves out thumb_offset."""
-    tries = [thumb_offset, thumb_offset, None] if thumb_offset is not None else [None, None, None]
-    for i, t in enumerate(tries, 1):
+def post_reel(video_path, caption, ig_user_id=None, token=None, thumb_offset=None, fallback_path=None):
+    """Tries the video (with its cover frame) once, then falls back to the plain video, each with a fresh container."""
+    tries = [(video_path, thumb_offset)]
+    if fallback_path:
+        tries += [(fallback_path, None), (fallback_path, None)]
+    else:
+        tries += [(video_path, None)]
+    for i, (path, t) in enumerate(tries, 1):
         try:
-            return _post_once(video_path, caption, ig_user_id, token, t)
+            return _post_once(path, caption, ig_user_id, token, t)
         except UploadRefused as e:
-            print(f"  upload attempt {i} refused (thumb_offset={t}): {e}")
+            print(f"  upload attempt {i} refused ({os.path.basename(path)}, thumb_offset={t}): {e}")
             if i == len(tries):
                 raise
             time.sleep(20)

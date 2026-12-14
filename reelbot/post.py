@@ -51,8 +51,7 @@ def append_cover(d, cover):
     fc = (f"[1:v]scale=1080:1920,fps=30,format=yuv420p,setsar=1[c];[0:v]setsar=1[v];"
           f"anullsrc=r=48000:cl=stereo:d={COVER_SECONDS}[s];[v][0:a][c][s]concat=n=2:v=1:a=1[ov][oa]")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", f"{d}/reel.mp4", "-loop", "1", "-t", str(COVER_SECONDS),
-                    "-i", cover, "-filter_complex", fc, "-map", "[ov]", "-map", "[oa]", *IG_ENC, f"{d}/wc.mp4"], check=True)
-    os.replace(f"{d}/wc.mp4", f"{d}/reel.mp4")
+                    "-i", cover, "-filter_complex", fc, "-map", "[ov]", "-map", "[oa]", *IG_ENC, f"{d}/reel_cover.mp4"], check=True)
     print("Cover appended")
     return int((dur + COVER_SECONDS / 2) * 1000)
 
@@ -81,7 +80,10 @@ def main():
         print(f"Posting {tag}...")
         notes, ig_error = [], None
         try:
-            media_id, link = post_reel(f"{d}/reel.mp4", caption, thumb_offset=thumb)
+            if thumb:
+                media_id, link = post_reel(f"{d}/reel_cover.mp4", caption, thumb_offset=thumb, fallback_path=f"{d}/reel.mp4")
+            else:
+                media_id, link = post_reel(f"{d}/reel.mp4", caption)
             notes.append(f"Posted to Instagram: {link}")
             topics.mark_posted(tag, link)
             print("Instagram:", link)
