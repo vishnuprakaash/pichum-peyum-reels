@@ -46,19 +46,21 @@ def build(cover, out_png, episode_label=""):
     _fit_line(d, 48, 170, cover.get("line1", ""), 92, WHITE, BLUE)
     _fit_line(d, 48, 285, cover.get("line2", ""), 92, WHITE, WHITE)
     st_text = cover.get("sticker", "").strip()
-    if st_text:
-        ml = any(m for _, m in _runs(st_text))
+    if st_text:          # mixed Malayalam/Latin text: each run gets a font that has its letters
         size = 110
         tmp = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
         while True:
-            f = _f(ML_B if ml else LAT_B, size)
-            tw = tmp.textlength(st_text, font=f)
+            parts = [(t, _f(ML_B if ml else LAT_B, size if ml else int(size * 0.9))) for t, ml in _runs(st_text)]
+            tw = sum(tmp.textlength(t, font=f) for t, f in parts)
             if tw <= 520 or size < 50: break
             size -= 6
         bw, bh = int(tw + 80), size + 70
         st = Image.new("RGBA", (bw + 20, bh + 20), (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
         sd.rounded_rectangle([10, 10, 10 + bw, 10 + bh], 26, fill=YELLOW, outline=(0, 0, 0), width=8)
-        sd.text((10 + bw // 2, 10 + bh // 2), st_text, font=f, fill=RED, anchor="mm")
+        x = 10 + (bw - tw) / 2
+        for t, f in parts:
+            sd.text((x, 10 + bh // 2), t, font=f, fill=RED, anchor="lm")
+            x += sd.textlength(t, font=f)
         st = st.rotate(4, expand=True, resample=Image.BICUBIC)
         im.paste(st, (40, 375), st)
     _fit_line(d, 48, 640, cover.get("tag", ""), 70, YELLOW, YELLOW)
