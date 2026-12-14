@@ -91,6 +91,43 @@ def speak(text, speaker):
             raise
     raise RuntimeError(f"TTS failed on every model: {last}")
 
+def _with_deadline(fn, seconds):
+    """Run fn in a daemon thread and stop waiting after `seconds` (some TTS requests never return)."""
+    import threading, queue
+    q = queue.Queue()
+    threading.Thread(target=lambda: q.put(_try(fn)), daemon=True).start()
+    try:
+        ok, val = q.get(timeout=seconds)
+    except queue.Empty:
+        raise TimeoutError(f"no answer in {seconds} s")
+    if not ok:
+        raise val
+    return val
+
+def _try(fn):
+    try:
+        return True, fn()
+    except Exception as e:
+        return False, e
+
+def _speak_guarded(text, speaker, pieces, seconds=150, tries=3):
+    """Long-form takes: a request that hangs is abandoned and asked again; if the whole take keeps hanging,
+    it is read line by line (shorter requests come back fast) and joined with short breaths."""
+    import time
+    for k in range(tries):
+        try:
+            return _with_deadline(lambda: speak(text, speaker), seconds)
+        except TimeoutError as e:
+            print(f"   {speaker} take: {e}, asking again ({k + 1}/{tries})", flush=True)
+    if len(pieces) < 2:
+        raise RuntimeError(f"TTS kept hanging for: {text[:80]}")
+    print(f"   {speaker} take: reading its {len(pieces)} lines one by one", flush=True)
+    gap = np.zeros(int(SR * 0.25), dtype=np.float32)
+    out = []
+    for p in pieces:
+        out += [_speak_guarded(p, speaker, [p], seconds, tries), gap]
+    return np.concatenate(out[:-1])
+
 def _split_points(a, weights):
     """Split one continuous take into pieces: start from the text-length estimate,
     then snap each cut to the quietest spot within 0.7 s so no word is cut."""
@@ -136,7 +173,7 @@ def narrate(scenes, out_dir, gap_between_speakers=0.35, final_gap_s=0.8, max_tak
         def make(job):
             r, spk, text, path = job
             t0 = time.time()
-            a = speak(text, spk)
+            a = _speak_guarded(text, spk, [scenes[i]["line_ml"].strip() for i in runs[r][1]])
             sf.write(path, a, SR)
             print(f"   take {r + 1}/{len(runs)} ({spk}) made in {time.time() - t0:.0f} s", flush=True)
         with ThreadPoolExecutor(parallel) as ex:
