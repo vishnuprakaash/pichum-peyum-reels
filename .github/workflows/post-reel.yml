@@ -2,7 +2,7 @@ name: Post approved reels
 
 on:
   schedule:
-    - cron: "0 2 * * *"     # 7:30 AM IST every day
+    - cron: "0 2 * * *"     # backup only: cron-job.org starts this at 7:30 AM IST
   issues:
     types: [labeled]
   workflow_dispatch:

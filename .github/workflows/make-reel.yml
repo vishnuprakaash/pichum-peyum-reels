@@ -2,7 +2,7 @@ name: Make daily reel
 
 on:
   schedule:
-    - cron: "43 21 * * *"  # 3:13 AM IST every day (4+ hours before the 7:30 AM post, to absorb GitHub schedule delays)
+    - cron: "43 21 * * *"  # backup only: cron-job.org starts this at 3:13 AM IST; GitHub schedules can run hours late
   workflow_dispatch:
     inputs:
       date:
@@ -24,13 +24,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Skip if today's reel was already made early
+      - name: Skip if today's reel already exists (cron-job.org and the GitHub backup schedule both start this)
         id: check
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           D="${{ github.event.inputs.date }}"; [ -z "$D" ] && D=$(TZ=Asia/Kolkata date +%F)
-          if [ "${{ github.event_name }}" = "schedule" ] && gh api "repos/${{ github.repository }}/releases/tags/reel-$D" >/dev/null 2>&1; then
+          if [ -z "${{ github.event.inputs.date }}" ] && gh api "repos/${{ github.repository }}/releases/tags/reel-$D" >/dev/null 2>&1; then
             echo "Reel for $D already exists; not making another."; echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 

@@ -51,3 +51,10 @@ Then go to the **Actions** tab, enable workflows, open **Make daily reel** and c
 * Character looks and locations: `reelbot/puppets.py` (the `CHAR` table sets skin, hair, clothes and accessories)
 * Tone rules, cast, guardrails used by the script writer: `prompts/channel_bible.md`
 * Times: the `cron` lines in `.github/workflows/` (UTC; IST is UTC+5:30)
+
+## Timing (cron-job.org)
+GitHub's own schedules can start hours late, so cron-job.org (free) starts the two daily jobs on time:
+3:13 AM IST make (`make-reel.yml`) and 7:30 AM IST post (`post-reel.yml`), each a POST to
+`https://api.github.com/repos/vishnuprakaash/pichum-peyum-reels/actions/workflows/<file>/dispatches` with body `{"ref":"main"}`
+and a fine-grained GitHub token (this repo only, Actions: read and write). The GitHub schedules stay as a backup; a reel that
+already exists is never made twice, and a posted reel is never posted twice.
