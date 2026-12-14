@@ -30,7 +30,7 @@ jobs:
       - name: Which episode
         id: ep
         run: |
-          N="${{ github.event.inputs.episode }}"; [ -z "$N" ] && N=$(tr -dc 0-9 < serial/request.txt)
+          N="${{ github.event.inputs.episode }}"; [ -z "$N" ] && N=$(head -1 serial/request.txt | tr -dc 0-9)
           echo "n=$N" >> "$GITHUB_OUTPUT"; echo "tag=serial-ep$(printf %02d $N)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@v5
@@ -61,6 +61,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           EPISODE: ${{ steps.ep.outputs.n }}
+          GEMINI_TIMEOUT_MS: "240000"   # a stuck request gives up after 4 minutes and is retried
+          PYTHONUNBUFFERED: "1"         # progress shows in the log as it happens
         run: python -m reelbot.episode
 
       - name: Save voice takes for a resumed run
