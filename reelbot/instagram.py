@@ -10,6 +10,21 @@ def _check(r):
     return r.json()
 
 def post_reel(video_path, caption, ig_user_id=None, token=None, thumb_offset=None):
+    """Retries the upload with a fresh container; the last try leaves out thumb_offset."""
+    tries = [thumb_offset, thumb_offset, None] if thumb_offset is not None else [None, None, None]
+    for i, t in enumerate(tries, 1):
+        try:
+            return _post_once(video_path, caption, ig_user_id, token, t)
+        except UploadRefused as e:
+            print(f"  upload attempt {i} refused (thumb_offset={t}): {e}")
+            if i == len(tries):
+                raise
+            time.sleep(20)
+
+class UploadRefused(RuntimeError):
+    pass
+
+def _post_once(video_path, caption, ig_user_id=None, token=None, thumb_offset=None):
     ig_user_id = ig_user_id or os.environ["IG_USER_ID"]
     token = token or os.environ["IG_ACCESS_TOKEN"]
     auth = {"Authorization": f"OAuth {token}"}
@@ -28,7 +43,8 @@ def post_reel(video_path, caption, ig_user_id=None, token=None, thumb_offset=Non
     r = requests.post(up, headers={**auth, "offset": "0", "file_size": str(size),
                                    "Content-Type": "application/octet-stream"}, data=data, timeout=600)
     print("  upload response:", r.status_code, r.text[:300])
-    _check(r)
+    if r.status_code >= 400:
+        raise UploadRefused(r.text[:300])
     # 3. wait for processing
     for _ in range(40):
         s = _check(requests.get(f"{GRAPH}/{cid}", headers=auth, params={"fields": "status_code,status"}))
