@@ -63,6 +63,7 @@ jobs:
           EPISODE: ${{ steps.ep.outputs.n }}
           GEMINI_TIMEOUT_MS: "240000"   # a stuck request gives up after 4 minutes and is retried
           PYTHONUNBUFFERED: "1"         # progress shows in the log as it happens
+          TTS_PARALLEL: "2"
         run: python -m reelbot.episode
 
       - name: Save voice takes for a resumed run
