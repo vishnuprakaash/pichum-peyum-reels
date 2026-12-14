@@ -1,5 +1,5 @@
 """Send each reel (video + caption) to the Telegram channel. Free Telegram Bot API."""
-import os, sys, requests
+import os, sys, json, requests
 
 API = "https://api.telegram.org/bot{key}/{method}"
 
@@ -52,7 +52,14 @@ if __name__ == "__main__":  # python -m reelbot.telegram  (REEL_TAG=YYYY-MM-DD r
                         "--pattern", "caption.txt", "--pattern", "script.json", "--pattern", "cover.png"], check=True)
         prepare_for_instagram(d)
         cover = f"{d}/cover.png" if os.path.exists(f"{d}/cover.png") else None
-        head = f"Preview: posts to Instagram at 7:30 AM IST on {tag}.\n\n"
+        head = f"Preview: posts to Instagram at 7:30 AM IST on {tag}.\n"
+        try:
+            from .align import summary
+            rep = json.load(open(f"{d}/script.json", encoding="utf-8")).get("sync_check")
+            head += (summary(rep) + "\n") if rep else ""
+        except Exception:
+            pass
+        head += "\n"
         print("Sent reel", tag, "as message", send_reel(f"{d}/reel.mp4", head + open(f"{d}/caption.txt", encoding="utf-8").read(), cover))
     else:
         cid = chat_id()

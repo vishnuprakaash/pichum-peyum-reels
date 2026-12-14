@@ -4,6 +4,6 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
-| 2026-12-14 | Sabarimala free virtual queue tickets sold for ₹200 to ₹450 by counterfeit racket | Other live issue | 8.65 | no |  |
+| 2026-12-14 | Sabarimala free virtual queue tickets sold for ₹200 to ₹450 by counterfeit racket | Other live issue | 8.65 | yes | Posted manually by Vishnu (API upload refused) |
 | 2026-12-13 | Consumer court awards ₹75,000 compensation for failed UPI transaction | Kitchen economy | 9.05 | yes | Posted manually by Vishnu |
 | 2026-12-11 | Kerala student arrested for selling SBI customer data on dark web | Phone and scams |  | [yes](https://www.instagram.com/reel/Dg1PT3eT58w/) |  |

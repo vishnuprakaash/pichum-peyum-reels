@@ -2,7 +2,7 @@
 import json, os, sys, datetime, zoneinfo
 from pathlib import Path
 from .config import DATA, TZ, WATERMARK
-from . import script_gen, tts, video, topics, cover
+from . import script_gen, tts, video, topics, cover, align
 
 def caption_for(reel):
     seen, tags = set(), []
@@ -29,7 +29,16 @@ def main():
     narration, timings = tts.narrate(reel["scenes"], str(out))
 
     print("3/3 Animate (code-drawn characters, lip sync from the voice)")
-    mp4 = video.build(reel["scenes"], timings, narration, str(out / "reel.mp4"), str(out / "build"), date=today)
+    print("   Sync check: matching captions to the voice")
+    plan = [(i, cs, ce, c) for i, (sc, (s, e)) in enumerate(zip(reel["scenes"], timings))
+            for cs, ce, c in video._chunks(sc["line_ml"], s, e)]
+    captions, report = align.sync(narration, plan)
+    reel["sync_check"] = report
+    reel["timings"] = [[round(a, 3), round(b, 3)] for a, b in timings]
+    print("  ", align.summary(report))
+    (out / "script.json").write_text(json.dumps(reel, ensure_ascii=False, indent=2), encoding="utf-8")
+    mp4 = video.build(reel["scenes"], timings, narration, str(out / "reel.mp4"), str(out / "build"), date=today,
+                      captions=captions)
 
     if reel.get("cover"):
         cover.build(reel["cover"], str(out / "cover.png"))

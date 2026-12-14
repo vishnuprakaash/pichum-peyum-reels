@@ -43,3 +43,6 @@ These rules are permanent. The script writer and the topic scorer read this file
 
 ## Stereotype-breaking stories (mildly)
 17. Now and then (at most one reel in any 5 days, never every reel), the topic pool includes an original, warm story that gently breaks a stereotype of any kind: about age, career, gender, appearance, tradition, habits and the like. Social pressure ("what will people say") is only one possible angle among many, not the focus. Told with our own cast and original plots, satire base intact, funny first, never preachy. It is scored like any other topic and only wins when it scores best. Reference reels Vishnu shares are inspiration only, never copied.
+
+## Caption and voice sync
+18. **Verify on-screen text against the audio on every reel.** After the voice is made, the narration is listened to (Gemini, free tier) to find when each caption line is actually spoken, and the captions are timed to that. Any caption that does not match what the voice says is flagged in the Telegram preview ("Sync check"). If listening fails, captions snap to the pauses in the voice instead of being spread evenly.

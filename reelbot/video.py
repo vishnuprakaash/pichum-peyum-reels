@@ -107,7 +107,7 @@ def _chunks(text, start, end, max_chars=26):
         out.append((t, t + d, c)); t += d
     return out
 
-def write_ass(scenes, timings, path, label):
+def write_ass(scenes, timings, path, label, captions=None):
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -130,9 +130,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         ev.append(f"Dialogue: 4,{_ass_time(0)},{_ass_time(timings[-1][1])},Mark,,0,0,0,,{WATERMARK}")
     if label:
         ev.append(f"Dialogue: 3,{_ass_time(0)},{_ass_time(timings[-1][1])},Label,,0,0,0,,{label}")
-    for sc, (s, e) in zip(scenes, timings):
+    for si, (sc, (s, e)) in enumerate(zip(scenes, timings)):
         style = "Cap" if sc.get("speaker", "Unni") == "Unni" else "Speaker"
-        for cs, ce, c in _chunks(sc["line_ml"], s, e):
+        chunks = [(cs, ce, c) for i, cs, ce, c in captions if i == si] if captions else _chunks(sc["line_ml"], s, e)
+        for cs, ce, c in chunks:
             ev.append(f"Dialogue: 0,{_ass_time(cs)},{_ass_time(ce)},{style},,0,0,0,,{{\\fad(80,0)}}{c}")
         if sc.get("on_screen_text"):
             ev.append(f"Dialogue: 1,{_ass_time(s + 0.15)},{_ass_time(e)},Sticker,,0,0,0,,"
@@ -141,13 +142,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         f.write(head + "\n".join(ev) + "\n")
 
 # ---------- render ----------
-def build(scenes, timings, narration, out_mp4, work, date="", label=""):
+def build(scenes, timings, narration, out_mp4, work, date="", label="", captions=None):
     import os
     os.makedirs(work, exist_ok=True)
     total = timings[-1][1]
     renders = [SceneRender(sc, i, s, e, date) for i, (sc, (s, e)) in enumerate(zip(scenes, timings))]
     mouth = mouth_track(narration)
-    ass = f"{work}/captions.ass"; write_ass(scenes, timings, ass, label)
+    ass = f"{work}/captions.ass"; write_ass(scenes, timings, ass, label, captions)
     nframes = int(math.ceil(total * FPS))
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                            "-r", str(FPS), "-i", "-", "-i", narration, "-vf", f"ass={ass},format=yuv420p",
