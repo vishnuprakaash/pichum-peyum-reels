@@ -1,2 +1,2 @@
 1
-run 2: resume after a stuck voice request
+run 3: make the remaining voice takes 4 at a time
