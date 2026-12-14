@@ -51,3 +51,6 @@ Then go to the **Actions** tab, enable workflows, open **Make daily reel** and c
 * Character looks and locations: `reelbot/puppets.py` (the `CHAR` table sets skin, hair, clothes and accessories)
 * Tone rules, cast, guardrails used by the script writer: `prompts/channel_bible.md`
 * Times: the `cron` lines in `.github/workflows/` (UTC; IST is UTC+5:30)
+
+## YouTube serial (long-form, 9:16)
+**Appu's Pipe Dream** (`prompts/serial_appu.md`) is a 4 to 6 minute story serial made by the same free pipeline. Run **Make serial episode** in the Actions tab with the episode number. It writes the script (continuing from `data/serial_appu.json`), makes the voice, syncs the captions, animates it, draws a 16:9 YouTube thumbnail, and publishes everything as the release `serial-epNN` (video, thumbnail, and `youtube.json` with the title, description and tags). The same files go to the Telegram bot chat. You upload to YouTube yourself. If the free tier's daily voice limit stops a run, run it again the next day: finished voice takes are reused. Episode releases are deleted 7 days after they're made. It never touches the daily reel.

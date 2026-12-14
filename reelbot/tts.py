@@ -106,15 +106,18 @@ def _split_points(a, weights):
         cuts.append(best * hop)
     return cuts
 
-def narrate(scenes, out_dir, gap_between_speakers=0.35, final_gap_s=0.8):
+def narrate(scenes, out_dir, gap_between_speakers=0.35, final_gap_s=0.8, max_take_chars=None, cache_dir=None):
     """Audio first, as continuous takes: consecutive lines by the same speaker are read in ONE call,
-    so Unni's narration flows like one person telling a story. Returns (path, [(start, end)] per scene)."""
-    import re
+    so Unni's narration flows like one person telling a story. Returns (path, [(start, end)] per scene).
+    Long-form episodes pass max_take_chars (a take ends at a scene boundary once it is this long) and
+    cache_dir (takes already made are reused, so a run stopped by the free-tier daily limit resumes)."""
+    import re, hashlib, os
     runs = []  # (speaker, [scene indexes])
     for i, sc in enumerate(scenes):
         if i == len(scenes) - 1:            # the sign-off is its own take, after a beat
             runs.append((sc["speaker"], [i])); continue
-        if runs and runs[-1][0] == sc["speaker"] and runs[-1][1][-1] == i - 1 and i - 1 != len(scenes) - 1:
+        full = max_take_chars and runs and sum(len(scenes[j]["line_ml"]) for j in runs[-1][1]) >= max_take_chars
+        if runs and runs[-1][0] == sc["speaker"] and runs[-1][1][-1] == i - 1 and i - 1 != len(scenes) - 1 and not full:
             runs[-1][1].append(i)
         else:
             runs.append((sc["speaker"], [i]))
@@ -122,7 +125,16 @@ def narrate(scenes, out_dir, gap_between_speakers=0.35, final_gap_s=0.8):
     for r, (spk, idxs) in enumerate(runs):
         text = " ".join(scenes[i]["line_ml"].strip() for i in idxs)
         print(f"Voice take {r+1}/{len(runs)} ({spk}, {len(idxs)} line(s))")
-        a = speak(text, spk)
+        cached = None
+        if cache_dir:
+            os.makedirs(cache_dir, exist_ok=True)
+            cached = f"{cache_dir}/{hashlib.sha1((spk + '|' + text).encode()).hexdigest()[:16]}.wav"
+        if cached and os.path.exists(cached):
+            a, _ = sf.read(cached, dtype="float32"); print("   (reused from an earlier run)")
+        else:
+            a = speak(text, spk)
+            if cached:
+                sf.write(cached, a, SR)
         sf.write(f"{out_dir}/take_{r+1:02d}.wav", a, SR)
         weights = [len(re.sub(r"<[^>]+>", "", scenes[i]["line_ml"])) for i in idxs]
         cuts = [0] + _split_points(a, weights) + [len(a)]

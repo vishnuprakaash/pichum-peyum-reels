@@ -1,0 +1,106 @@
+name: Make serial episode
+
+# Long-form YouTube serial (Appu's Pipe Dream). Separate from the daily reel; it never touches reel releases or TOPICS.md.
+# Start it from the Actions tab (episode number), or by changing serial/request.txt (the episode number) on any branch.
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: "Episode number"
+        required: true
+        default: "1"
+  push:
+    paths:
+      - serial/request.txt
+
+permissions:
+  contents: write
+
+concurrency:
+  group: make-episode
+  cancel-in-progress: false
+
+jobs:
+  episode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Which episode
+        id: ep
+        run: |
+          N="${{ github.event.inputs.episode }}"; [ -z "$N" ] && N=$(tr -dc 0-9 < serial/request.txt)
+          echo "n=$N" >> "$GITHUB_OUTPUT"; echo "tag=serial-ep$(printf %02d $N)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install ffmpeg and Malayalam fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core
+          fc-cache -f
+
+      - run: pip install -r requirements.txt
+
+      # Voice takes and the script from an earlier, unfinished run of this episode are reused,
+      # so if the free tier's daily voice limit stops a run, the next run picks up where it left off.
+      - name: Restore earlier voice takes
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            take_cache
+            out/${{ steps.ep.outputs.tag }}/script.json
+          key: ${{ steps.ep.outputs.tag }}-${{ github.run_id }}
+          restore-keys: ${{ steps.ep.outputs.tag }}-
+
+      - name: Make the episode (script, voice, captions, animation, thumbnail)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          EPISODE: ${{ steps.ep.outputs.n }}
+        run: python -m reelbot.episode
+
+      - name: Save voice takes for a resumed run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            take_cache
+            out/${{ steps.ep.outputs.tag }}/script.json
+          key: ${{ steps.ep.outputs.tag }}-${{ github.run_id }}
+
+      - name: Save the serial log
+        run: |
+          git config user.name "pottum-podiyum-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/serial_*.json
+          git diff --cached --quiet || git commit -m "Serial log: episode ${{ steps.ep.outputs.n }}"
+          git pull --rebase -q origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Publish the episode files
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          T=${{ steps.ep.outputs.tag }}; D=out/$T
+          F="$D/episode.mp4 $D/thumbnail.png $D/youtube.json $D/script.json"
+          gh release create "$T" $F --target "${GITHUB_SHA}" --title "Appu's Pipe Dream, episode ${{ steps.ep.outputs.n }}" \
+            --notes "Long-form YouTube episode (9:16). Title, description and tags are in youtube.json." || gh release upload "$T" $F --clobber
+
+      - name: Send to Telegram
+        continue-on-error: true
+        env:
+          TG_BOT_KEY: ${{ secrets.TG_BOT_KEY }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          EPISODE: ${{ steps.ep.outputs.n }}
+        run: python -m reelbot.episode send
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode-output
+          path: out/
+          retention-days: 2

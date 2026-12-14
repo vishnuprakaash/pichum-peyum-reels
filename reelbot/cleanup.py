@@ -1,4 +1,5 @@
 """Storage cleanup. Keeps TOPICS.md / history forever; deletes old media.
+- Serial episode releases (serial-epNN): deleted 7 days after they were made.
 - Release (video, audio, script) of a reel: deleted 3 days after it was posted, or 7 days after it was made if it never posted.
 - Workflow artifacts older than 2 days, and workflow run logs older than 14 days."""
 import datetime, json, subprocess
@@ -26,6 +27,15 @@ def main():
         if not rels: break
         for r in rels:
             tag = r["tag_name"]
+            if tag.startswith("serial-"):    # serial episodes: uploaded to YouTube by hand, files kept 7 days
+                made = datetime.date.fromisoformat(r["created_at"][:10])
+                if (today - made).days >= 7:
+                    size = sum(a["size"] for a in r.get("assets", []))
+                    gh_api("-X", "DELETE", f"repos/{repo}/releases/{r['id']}")
+                    gh_api("-X", "DELETE", f"repos/{repo}/git/refs/tags/{tag}")
+                    freed += size
+                    print(f"Deleted release {tag} ({size/1e6:.1f} MB)")
+                continue
             if not tag.startswith("reel-"): continue
             try:
                 d = datetime.date.fromisoformat(tag[5:])
