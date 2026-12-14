@@ -165,7 +165,8 @@ def main():
     print("   ", ep["episode_title_ml"], "/", ep["episode_title_en"])
 
     print("2/4 Voice (audio first)")
-    narration, timings = tts.narrate(ep["scenes"], str(out), max_take_chars=700, cache_dir=os.getenv("TAKE_CACHE", "take_cache"))
+    narration, timings = tts.narrate(ep["scenes"], str(out), max_take_chars=700, cache_dir=os.getenv("TAKE_CACHE", "take_cache"),
+                                        parallel=int(os.getenv("TTS_PARALLEL", "4")))
     print(f"   {timings[-1][1]:.0f} s of narration")
 
     print("3/4 Sync check and animation")

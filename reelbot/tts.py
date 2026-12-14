@@ -106,7 +106,7 @@ def _split_points(a, weights):
         cuts.append(best * hop)
     return cuts
 
-def narrate(scenes, out_dir, gap_between_speakers=0.35, final_gap_s=0.8, max_take_chars=None, cache_dir=None):
+def narrate(scenes, out_dir, gap_between_speakers=0.35, final_gap_s=0.8, max_take_chars=None, cache_dir=None, parallel=1):
     """Audio first, as continuous takes: consecutive lines by the same speaker are read in ONE call,
     so Unni's narration flows like one person telling a story. Returns (path, [(start, end)] per scene).
     Long-form episodes pass max_take_chars (a take ends at a scene boundary once it is this long) and
@@ -122,6 +122,25 @@ def narrate(scenes, out_dir, gap_between_speakers=0.35, final_gap_s=0.8, max_tak
         else:
             runs.append((sc["speaker"], [i]))
     parts, timings, t = [], [None] * len(scenes), 0.0
+    if cache_dir and parallel > 1:      # long-form: make the missing takes several at a time, then assemble in order
+        import time
+        from concurrent.futures import ThreadPoolExecutor
+        os.makedirs(cache_dir, exist_ok=True)
+        jobs = []
+        for r, (spk, idxs) in enumerate(runs):
+            text = " ".join(scenes[i]["line_ml"].strip() for i in idxs)
+            path = f"{cache_dir}/{hashlib.sha1((spk + '|' + text).encode()).hexdigest()[:16]}.wav"
+            if not os.path.exists(path):
+                jobs.append((r, spk, text, path))
+        print(f"{len(runs) - len(jobs)} of {len(runs)} voice takes already made; making {len(jobs)} ({parallel} at a time)", flush=True)
+        def make(job):
+            r, spk, text, path = job
+            t0 = time.time()
+            a = speak(text, spk)
+            sf.write(path, a, SR)
+            print(f"   take {r + 1}/{len(runs)} ({spk}) made in {time.time() - t0:.0f} s", flush=True)
+        with ThreadPoolExecutor(parallel) as ex:
+            list(ex.map(make, jobs))
     for r, (spk, idxs) in enumerate(runs):
         text = " ".join(scenes[i]["line_ml"].strip() for i in idxs)
         print(f"Voice take {r+1}/{len(runs)} ({spk}, {len(idxs)} line(s))")
