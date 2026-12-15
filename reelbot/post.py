@@ -55,6 +55,21 @@ def append_cover(d, cover):
     print("Cover appended")
     return int((dur + COVER_SECONDS / 2) * 1000)
 
+def post_youtube(issue, d, caption):
+    """Same reel (watermarked, no cover frame) as a YouTube Short. Skipped if not set up or already uploaded for this issue."""
+    if not os.getenv("YT_REFRESH_TOKEN"):
+        return None
+    if "Posted to YouTube" in gh("issue", "view", str(issue), "--json", "comments", "--jq", ".comments[].body"):
+        return None
+    from .youtube import upload_short, title_for
+    try:
+        url = upload_short(f"{d}/reel.mp4", title_for(f"{d}/script.json", caption), caption)
+        print("YouTube:", url)
+        return f"Posted to YouTube: {url}"
+    except Exception as e:
+        print("YouTube failed:", e)
+        return f"YouTube upload failed: {e}"
+
 def main():
     now = datetime.datetime.now(zoneinfo.ZoneInfo("Asia/Kolkata"))
     if os.getenv("GITHUB_EVENT_NAME") == "issues" and (now.hour, now.minute) < (7, 30):
@@ -90,10 +105,14 @@ def main():
         except Exception as e:
             ig_error = e
             notes.append(f"Instagram post failed: {e}")
+        yt_note = post_youtube(iss["number"], d, caption)
+        if yt_note:
+            notes.append(yt_note)
         if os.getenv("TG_BOT_KEY"):
             try:
                 # the video and cover already went to Telegram as a preview when the reel was built
                 msg = f"Posted {tag}: {link}" if not ig_error else f"Instagram post for {tag} failed: {ig_error}"
+                msg += f"\n{yt_note}" if yt_note else ""
                 telegram._call("sendMessage", data={"chat_id": telegram.chat_id(), "text": msg[:4000]})
                 notes.append("Told Telegram.")
                 print("Telegram: sent")
