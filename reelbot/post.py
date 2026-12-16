@@ -69,9 +69,10 @@ def post_youtube(issue, d, caption):
         return None
     if "Posted to YouTube" in gh("issue", "view", str(issue), "--json", "comments", "--jq", ".comments[].body"):
         return None
-    from .youtube import upload_short, title_for
+    from .youtube import upload_short, youtube_meta
     try:
-        url = upload_short(f"{d}/reel.mp4", title_for(f"{d}/script.json", caption), caption)
+        title, desc, tags = youtube_meta(f"{d}/script.json", caption)
+        url = upload_short(f"{d}/reel.mp4", title, desc, tags=tags)
         print("YouTube:", url)
         gh("issue", "comment", str(issue), "--body", f"Posted to YouTube: {url}")  # right away, so a re-run never uploads twice
         return f"Posted to YouTube: {url}"

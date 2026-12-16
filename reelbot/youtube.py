@@ -33,12 +33,31 @@ def title_for(script_path, caption):
     hook = (hook or caption.strip().splitlines()[0]).replace("<", "").replace(">", "").strip()
     return hook[:90].rstrip() + " #Shorts"
 
-def upload_short(video_path, title, description, privacy=None):
+def youtube_meta(script_path, caption):
+    """Title, description and tags for YouTube from the script's yt_* fields; falls back to the Instagram caption."""
+    try:
+        sc = json.load(open(script_path, encoding="utf-8"))
+    except Exception:
+        sc = {}
+    title = (sc.get("yt_title") or "").replace("<", "").replace(">", "").strip()
+    title = (title[:90].rstrip() + " #Shorts") if title else title_for(script_path, caption)
+    desc = (sc.get("yt_description") or "").strip()
+    tags_h = " ".join("#" + h.lstrip("#") for h in [*sc.get("hashtags", []), "PottumPodiyum", "Shorts"])
+    desc = f"{desc}\n\nSatire, not news.\n\n{tags_h}" if desc else caption
+    tags, total = [], 0
+    for t in [*sc.get("yt_tags", []), "Pottum Podiyum", "Malayalam comedy", "Kerala satire"]:
+        t = t.lstrip("#").replace("<", "").replace(">", "").strip()
+        if t and t.lower() not in {x.lower() for x in tags} and total + len(t) + 3 <= 480:
+            tags.append(t); total += len(t) + 3
+    return title, desc, tags
+
+def upload_short(video_path, title, description, privacy=None, tags=None):
     """Returns the Short's URL."""
     privacy = privacy or os.getenv("YT_PRIVACY") or "public"
     token = _access_token()
     meta = {"snippet": {"title": title, "description": description.replace("<", "").replace(">", "")[:4900],
-                        "categoryId": "23", "defaultLanguage": "ml", "defaultAudioLanguage": "ml"},
+                        "categoryId": "23", "defaultLanguage": "ml", "defaultAudioLanguage": "ml",
+                        **({"tags": tags} if tags else {})},
             "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}}
     size = os.path.getsize(video_path)
     r = requests.post(UPLOAD_URL, json=meta, timeout=60,
@@ -77,4 +96,5 @@ if __name__ == "__main__":
                         "--pattern", "caption.txt", "--pattern", "script.json"], check=True)
         prepare_for_instagram(d)
         cap = open(f"{d}/caption.txt", encoding="utf-8").read()
-        print("YouTube:", upload_short(f"{d}/reel.mp4", title_for(f"{d}/script.json", cap), cap))
+        title, desc, tags = youtube_meta(f"{d}/script.json", cap)
+        print("YouTube:", upload_short(f"{d}/reel.mp4", title, desc, tags=tags))
