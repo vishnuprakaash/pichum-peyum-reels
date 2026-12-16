@@ -19,7 +19,7 @@ jobs:
   post:
     if: github.event_name != 'issues' || github.event.label.name == 'approved'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,6 +39,7 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           YT_PRIVACY: ${{ vars.YT_PRIVACY || 'public' }}
+          PYTHONUNBUFFERED: "1"
           GRAPH_VERSION: ${{ vars.GRAPH_VERSION || 'v23.0' }}
         run: python -m reelbot.post
       - name: Record it in the used-topics log

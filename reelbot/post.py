@@ -65,6 +65,7 @@ def post_youtube(issue, d, caption):
     try:
         url = upload_short(f"{d}/reel.mp4", title_for(f"{d}/script.json", caption), caption)
         print("YouTube:", url)
+        gh("issue", "comment", str(issue), "--body", f"Posted to YouTube: {url}")  # right away, so a re-run never uploads twice
         return f"Posted to YouTube: {url}"
     except Exception as e:
         print("YouTube failed:", e)
@@ -93,7 +94,11 @@ def main():
         cover = find_cover(d, tag)
         thumb = append_cover(d, cover) if cover else None
         print(f"Posting {tag}...")
-        notes, ig_error = [], None
+        notes, ig_error, link = [], None, None
+        # YouTube first: Instagram's upload retries can take most of the job's time
+        yt_note = post_youtube(iss["number"], d, caption)
+        if yt_note and "failed" in yt_note:
+            notes.append(yt_note)
         try:
             if thumb:
                 media_id, link = post_reel(f"{d}/reel_cover.mp4", caption, thumb_offset=thumb, fallback_path=f"{d}/reel.mp4")
@@ -105,9 +110,6 @@ def main():
         except Exception as e:
             ig_error = e
             notes.append(f"Instagram post failed: {e}")
-        yt_note = post_youtube(iss["number"], d, caption)
-        if yt_note:
-            notes.append(yt_note)
         if os.getenv("TG_BOT_KEY"):
             try:
                 # the video and cover already went to Telegram as a preview when the reel was built
