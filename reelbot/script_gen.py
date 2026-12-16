@@ -171,6 +171,8 @@ def write_script(today: str, research_notes: str, chosen: dict | None = None) ->
         chosen_block = (f"TASK: Today's topic has been chosen by viral-potential scoring: {chosen['topic']} "
                         f"(headline: \"{chosen['headline']}\"). Write the reel on this topic. "
                         f"A possible hook to improve on: {chosen['hook_idea']}")
+        if chosen.get("angle"):
+            chosen_block += f"\nANGLE AND GUARDRAILS FOR THIS TOPIC (follow closely): {chosen['angle']}"
     else:
         chosen_block = "TASK: Pick the ONE issue from the headlines that gives the sharpest, safest reel for today and write it."
     prompt = f"""{bible}
@@ -217,14 +219,27 @@ Only use facts stated in the headlines; keep claims general where details are un
     reel = r.parsed if isinstance(r.parsed, Reel) else Reel.model_validate_json(r.text)
     return reel
 
+def _override(today: str) -> dict | None:
+    """One-off topic Vishnu picked for a given date (data/topic_overrides.json); skips the ranker for that day only."""
+    p = DATA / "topic_overrides.json"
+    if not p.exists():
+        return None
+    return json.loads(p.read_text(encoding="utf-8")).get(today)
+
 def make_script(today: str) -> dict:
     notes, _ = research(today)
     ranking = []
-    try:
-        ranking = rank_topics(today, notes)
-    except Exception as e:
-        print("topic ranking failed, the writer will pick:", str(e)[:200])
-    chosen = ranking[0] if ranking else None
+    chosen = _override(today)
+    if chosen:
+        print("   Topic set by Vishnu for today:", chosen["topic"])
+        notes = f"- {chosen['headline']} (picked by the channel owner)\n" + notes
+        # no ranking table: review shows "ranking unavailable" and history leaves the score blank
+    else:
+        try:
+            ranking = rank_topics(today, notes)
+        except Exception as e:
+            print("topic ranking failed, the writer will pick:", str(e)[:200])
+        chosen = ranking[0] if ranking else None
     reel = write_script(today, notes, chosen).model_dump()
     reel["topic_ranking"] = ranking
     reel["scenes"].append({
