@@ -89,7 +89,10 @@ class TopicScore(BaseModel):
     topic: str = Field(description="The issue in one line, tied to a specific headline.")
     headline: str = Field(description="The headline it comes from, copied exactly, or 'evergreen' for a stereotype-breaking story idea.")
     pillar: str
-    relatability: int = Field(description="1-10: how directly it touches daily life of Malayalis aged 18-40.")
+    relatability: int = Field(description="1-10: does an ordinary Malayali aged 18-40 living in Kerala feel this in their OWN day? "
+        "9-10 = hits their own wallet, kitchen, phone, bills, commute, job/office, family or neighbours this week; "
+        "6-8 = most viewers have lived it or someone at home has; 4-5 = they only know it from the news; "
+        "1-3 = it mainly affects tourists, the rich, celebrities, companies, a niche group or people outside Kerala.")
     shareability: int = Field(description="1-10: would people tag friends, send it to the family group, or argue in comments?")
     comedy_potential: int = Field(description="1-10: how much absurdity Unni's deadpan can find in it.")
     emotional_punch: int = Field(description="1-10: emotion it can carry besides the laugh: surprise, nostalgia (old times vs now), quiet happiness, inspiration, or the harsh truth it ends on.")
@@ -104,11 +107,15 @@ class TopicScore(BaseModel):
 class TopicRanking(BaseModel):
     candidates: List[TopicScore] = Field(description="The 6 most promising issues from the headlines, scored honestly.")
 
-WEIGHTS = {"relatability": 0.2, "shareability": 0.1, "comedy_potential": 0.15, "emotional_punch": 0.1,
-           "usefulness": 0.1, "conversation": 0.1, "curiosity": 0.1, "freshness": 0.15}
+# Relatability carries the most weight: a reel only travels if viewers see their own life in it.
+WEIGHTS = {"relatability": 0.3, "shareability": 0.1, "comedy_potential": 0.15, "emotional_punch": 0.1,
+           "usefulness": 0.1, "conversation": 0.1, "curiosity": 0.05, "freshness": 0.1}
+RELATABLE_MIN = 6   # below this a topic is "someone else's problem" and is pushed down
 
 def viral_score(c: dict) -> float:
     base = sum(c[k] * w for k, w in WEIGHTS.items())
+    if c["relatability"] < RELATABLE_MIN:
+        base *= 0.75                     # niche/outsider topics (e.g. tourist pricing) can't beat everyday ones
     return round(base if c["safety"] >= 6 else base * 0.3, 2)   # unsafe topics sink to the bottom
 
 STEREO_GAP = 5   # at most one stereotype-breaking reel in any 5 days: occasional, never every reel
@@ -144,7 +151,11 @@ Pick the 6 most promising issues from the headlines for a Pottum Podiyum reel an
 Viral reels here are ones people forward to the family WhatsApp group, tag a friend on, or argue about in comments.
 People share what makes them feel something (laugh, surprise, nostalgia, happiness, inspiration), what is useful (saves money,
 important info, teaches something), what starts a conversation, what reveals something most people don't know, and what is simple
-to get in one watch. Satire stays the base: a useful but humourless topic is not a Pottum Podiyum reel."""
+to get in one watch. Satire stays the base: a useful but humourless topic is not a Pottum Podiyum reel.
+Relatability comes first: prefer issues an ordinary Malayali feels in their own day (prices, bills, salary, rent, phone and
+apps, buses and roads, office, family, neighbours, weddings, school, health costs). A clever angle on something that mostly
+affects tourists, the rich, companies or a small group (example: what a tourist pays for toddy at a homestay) scores low on
+relatability, however witty it is. Score relatability strictly by the scale in its description."""
     r = retry(lambda: client().models.generate_content(
         model=TEXT_MODEL, contents=prompt,
         config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=TopicRanking, temperature=0.4)),
