@@ -26,6 +26,14 @@ def prepare_for_instagram(d):
     os.replace(f"{d}/wm.mp4", f"{d}/reel.mp4")
     print("Prepared for Instagram" + (" (watermark added)" if WATERMARK and not done else ""))
 
+def lighter_copy(src):
+    """Same reel at a lower bitrate (smaller file) for a second Instagram attempt."""
+    out = src.replace(".mp4", "_light.mp4")
+    enc = [x if x != "20" else "26" for x in IG_ENC]   # crf 20 -> 26
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", src, *enc, "-maxrate", "4M", "-bufsize", "8M", out], check=True)
+    print("Lighter copy:", os.path.getsize(out) // 1024, "KB")
+    return out
+
 COVER_SECONDS = 0.2   # the cover is appended as the last frames; Instagram uses that frame as the reel cover
 
 def find_cover(d, tag):
@@ -61,9 +69,10 @@ def post_youtube(issue, d, caption):
         return None
     if "Posted to YouTube" in gh("issue", "view", str(issue), "--json", "comments", "--jq", ".comments[].body"):
         return None
-    from .youtube import upload_short, title_for
+    from .youtube import upload_short, youtube_meta
     try:
-        url = upload_short(f"{d}/reel.mp4", title_for(f"{d}/script.json", caption), caption)
+        title, desc, tags = youtube_meta(f"{d}/script.json", caption)
+        url = upload_short(f"{d}/reel.mp4", title, desc, tags=tags)
         print("YouTube:", url)
         gh("issue", "comment", str(issue), "--body", f"Posted to YouTube: {url}")  # right away, so a re-run never uploads twice
         return f"Posted to YouTube: {url}"
@@ -100,10 +109,16 @@ def main():
         if yt_note and "failed" in yt_note:
             notes.append(yt_note)
         try:
-            if thumb:
-                media_id, link = post_reel(f"{d}/reel_cover.mp4", caption, thumb_offset=thumb, fallback_path=f"{d}/reel.mp4")
-            else:
-                media_id, link = post_reel(f"{d}/reel.mp4", caption)
+            try:
+                if thumb:
+                    media_id, link = post_reel(f"{d}/reel_cover.mp4", caption, thumb_offset=thumb, fallback_path=f"{d}/reel.mp4")
+                else:
+                    media_id, link = post_reel(f"{d}/reel.mp4", caption)
+            except Exception as first:
+                # Instagram's upload server sometimes refuses ~65 s reels; a lighter encode of the same reel gets a fresh try
+                print("Instagram refused; retrying with a lighter encode:", first)
+                light = lighter_copy(f"{d}/reel_cover.mp4" if thumb else f"{d}/reel.mp4")
+                media_id, link = post_reel(light, caption, thumb_offset=thumb)
             notes.append(f"Posted to Instagram: {link}")
             topics.mark_posted(tag, link)
             print("Instagram:", link)

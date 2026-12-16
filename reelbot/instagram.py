@@ -50,7 +50,7 @@ def _post_once(video_path, caption, ig_user_id=None, token=None, thumb_offset=No
     if r.status_code >= 400:
         # Meta often answers 400 ProcessingFailedError for reels over ~40 s although the upload went through
         # and the container still finishes. So check the container before treating it as refused.
-        for _ in range(16):
+        for _ in range(6):   # a refused upload never finishes; don't burn the job's time on it
             time.sleep(30)
             s = _check(requests.get(f"{GRAPH}/{cid}", headers=auth, params={"fields": "status_code,status"}))
             print("  after 400, container:", s)
