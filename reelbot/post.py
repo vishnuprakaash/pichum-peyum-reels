@@ -1,6 +1,6 @@
 """Posts every open, approved reel issue. Run by the 7:30 AM IST schedule or when an issue is labelled."""
 import datetime, json, os, subprocess, sys, zoneinfo, tempfile, glob
-from .instagram import post_reel
+from .instagram import post_reel, post_reel_from_url
 from . import topics, telegram
 
 def gh(*args):
@@ -25,6 +25,22 @@ def prepare_for_instagram(d):
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", f"{d}/reel.mp4", "-vf", vf, *IG_ENC, f"{d}/wm.mp4"], check=True)
     os.replace(f"{d}/wm.mp4", f"{d}/reel.mp4")
     print("Prepared for Instagram" + (" (watermark added)" if WATERMARK and not done else ""))
+
+def post_instagram(d, caption, thumb):
+    """1) Instagram fetches a temporary public copy (most reliable). 2) Direct upload. 3) Direct upload of a lighter encode."""
+    src = f"{d}/reel_cover.mp4" if thumb else f"{d}/reel.mp4"
+    try:
+        return post_reel_from_url(src, caption, thumb_offset=thumb)
+    except Exception as e:
+        print("Instagram URL route failed, falling back to direct upload:", e)
+    try:
+        if thumb:
+            return post_reel(src, caption, thumb_offset=thumb, fallback_path=f"{d}/reel.mp4")
+        return post_reel(src, caption)
+    except Exception as e:
+        # Instagram's upload server sometimes refuses ~65 s reels; a lighter encode gets a fresh try
+        print("Instagram refused; retrying with a lighter encode:", e)
+        return post_reel(lighter_copy(src), caption, thumb_offset=thumb)
 
 def lighter_copy(src):
     """Same reel at a lower bitrate (smaller file) for a second Instagram attempt."""
@@ -109,16 +125,7 @@ def main():
         if yt_note and "failed" in yt_note:
             notes.append(yt_note)
         try:
-            try:
-                if thumb:
-                    media_id, link = post_reel(f"{d}/reel_cover.mp4", caption, thumb_offset=thumb, fallback_path=f"{d}/reel.mp4")
-                else:
-                    media_id, link = post_reel(f"{d}/reel.mp4", caption)
-            except Exception as first:
-                # Instagram's upload server sometimes refuses ~65 s reels; a lighter encode of the same reel gets a fresh try
-                print("Instagram refused; retrying with a lighter encode:", first)
-                light = lighter_copy(f"{d}/reel_cover.mp4" if thumb else f"{d}/reel.mp4")
-                media_id, link = post_reel(light, caption, thumb_offset=thumb)
+            media_id, link = post_instagram(d, caption, thumb)
             notes.append(f"Posted to Instagram: {link}")
             topics.mark_posted(tag, link)
             print("Instagram:", link)

@@ -25,6 +25,46 @@ def post_reel(video_path, caption, ig_user_id=None, token=None, thumb_offset=Non
                 raise
             time.sleep(20)
 
+def temp_public_url(path, hours="12h"):
+    """Free temporary public link (litterbox.catbox.moe, auto-deleted after `hours`) so Instagram can fetch the file itself."""
+    with open(path, "rb") as f:
+        r = requests.post("https://litterbox.catbox.moe/resources/internals/api.php",
+                          data={"reqtype": "fileupload", "time": hours},
+                          files={"fileToUpload": (os.path.basename(path), f, "video/mp4")}, timeout=300)
+    url = r.text.strip()
+    if r.status_code >= 400 or not url.startswith("https://"):
+        raise RuntimeError(f"temporary host failed: {r.status_code} {url[:200]}")
+    return url
+
+def post_reel_from_url(video_path, caption, ig_user_id=None, token=None, thumb_offset=None, dry_run=False):
+    """Main route: Instagram downloads the video from a public URL (no rupload push, which Meta often refuses for ~65 s reels)."""
+    ig_user_id = ig_user_id or os.environ["IG_USER_ID"]
+    token = token or os.environ["IG_ACCESS_TOKEN"]
+    auth = {"Authorization": f"OAuth {token}"}
+    url = temp_public_url(video_path)
+    print("  public copy:", url)
+    c = _check(requests.post(f"{GRAPH}/{ig_user_id}/media", headers=auth, data={
+        "media_type": "REELS", "video_url": url, "caption": caption,
+        "share_to_feed": "true", "is_ai_generated": "true",
+        **({"thumb_offset": str(thumb_offset)} if thumb_offset is not None else {})}))
+    cid = c["id"]
+    print("  container created", cid)
+    for _ in range(40):
+        s = _check(requests.get(f"{GRAPH}/{cid}", headers=auth, params={"fields": "status_code,status"}))
+        print("  processing:", s)
+        if s.get("status_code") == "FINISHED":
+            break
+        if s.get("status_code") in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Instagram could not fetch/process the video: {s}")
+        time.sleep(20)
+    else:
+        raise RuntimeError("Instagram processing timed out")
+    if dry_run:
+        return cid, "(dry run: container FINISHED, not published)"
+    p = _check(requests.post(f"{GRAPH}/{ig_user_id}/media_publish", headers=auth, data={"creation_id": cid}))
+    link = _check(requests.get(f"{GRAPH}/{p['id']}", headers=auth, params={"fields": "permalink"})).get("permalink")
+    return p["id"], link
+
 class UploadRefused(RuntimeError):
     pass
 
