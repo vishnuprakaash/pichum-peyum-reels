@@ -45,7 +45,8 @@ def main():
         print("   Cover drawn")
     caption = caption_for(reel)
     (out / "caption.txt").write_text(caption, encoding="utf-8")
-    hist = [e for e in topics.load() if e["date"] != today]   # a re-run replaces the day's entry
+    # a re-run replaces the day's unposted entry; a reel already posted that day stays in the log so its topic never repeats
+    hist = [e for e in topics.load() if not (e["date"] == today and not e.get("posted"))]
     rk = reel.get("topic_ranking") or []
     hist.append({"date": today, "topic": reel["topic"], "pillar": reel["pillar"],
                  "viral_score": rk[0]["viral_score"] if rk else None, "posted": False, "instagram": ""})
