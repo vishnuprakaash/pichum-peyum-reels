@@ -1,4 +1,5 @@
 """Pick today's live issue and write Unni's script in the channel bible's voice."""
+import time
 import json, datetime
 from typing import List, Literal
 from pydantic import BaseModel, Field
@@ -212,6 +213,7 @@ WHAT MAKES IT SHAREABLE (weave these into the same continuous story; never bolt 
 Total spoken length 45 to 65 seconds (about 90 to 140 Malayalam words), before the sign-off.
 Write the way people in Kerala actually talk, not newspaper Malayalam.
 Before answering, read all the lines in order as one piece; if any line does not follow from the previous one, rewrite it.
+LOGIC CHECK: the satire may contrast two facts only if they really connect (the same money, the same people, a real cause). Never make one fact "explain" an unrelated one (for example a big statewide total and a shortage of coins at a tea shop), and never state a claim that the headlines do not support, such as where "most" of some money goes. If a punchline needs such a stretch, write a different one.
 If the topic is a "Breaking stereotypes" story: tell it as an original, warm slice of life with our cast (a stereotype everyone
 assumes, and how the story quietly turns it upside down), funny first, the stereotype broken gently by the story itself, no lecture, no news claims needed.
 Only use facts stated in the headlines; keep claims general where details are unknown. In factual_claims, name the headline each claim comes from. Follow every guardrail. The sign-off ("{SIGN_OFF_ML}") is added automatically after your scenes."""
@@ -238,10 +240,16 @@ def make_script(today: str) -> dict:
         notes = f"- {chosen['headline']} (picked by the channel owner)\n" + notes
         # no ranking table: review shows "ranking unavailable" and history leaves the score blank
     else:
-        try:
-            ranking = rank_topics(today, notes)
-        except Exception as e:
-            print("topic ranking failed, the writer will pick:", str(e)[:200])
+        # never let the writer pick an unscored topic: if Gemini stays busy, wait and retry, then fail the build loudly
+        for attempt in range(1, 5):
+            try:
+                ranking = rank_topics(today, notes)
+                break
+            except Exception as e:
+                print(f"topic ranking failed (attempt {attempt}/4):", str(e)[:200])
+                if attempt == 4:
+                    raise RuntimeError("Topic ranking failed 4 times; not writing an unscored reel. Re-run the build later.") from e
+                time.sleep(300)
         chosen = ranking[0] if ranking else None
     reel = write_script(today, notes, chosen).model_dump()
     reel["topic_ranking"] = ranking
