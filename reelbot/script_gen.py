@@ -231,9 +231,41 @@ def _override(today: str) -> dict | None:
         return None
     return json.loads(p.read_text(encoding="utf-8")).get(today)
 
+BANK = DATA / "topic_bank.json"
+BANK_DAYS = 3     # a saved runner-up is only reused while its news is this fresh
+BANK_KEEP = 12
+
+def _bank() -> list:
+    return json.loads(BANK.read_text(encoding="utf-8")) if BANK.exists() else []
+
+def _save_bank(today: str, ranking: list, chosen: dict | None):
+    """Keep today's unused, scored runner-ups for days when ranking is unavailable (free: the ranking already returned them)."""
+    keep = [b for b in _bank() if b["saved"] >= (datetime.date.fromisoformat(today) - datetime.timedelta(days=BANK_DAYS)).isoformat()]
+    for c in ranking:
+        if chosen and c["topic"] == chosen["topic"]:
+            continue
+        if c.get("pillar") == "Breaking stereotypes" or c.get("freshness", 0) <= 2:
+            continue
+        keep.append({**c, "saved": today})
+    keep.sort(key=lambda c: c["viral_score"], reverse=True)
+    BANK.write_text(json.dumps(keep[:BANK_KEEP], ensure_ascii=False, indent=1), encoding="utf-8")
+
+def _from_bank(today: str) -> dict | None:
+    """Best saved runner-up that is recent and not close to anything already made."""
+    hist = _history()
+    cutoff = (datetime.date.fromisoformat(today) - datetime.timedelta(days=BANK_DAYS)).isoformat()
+    for c in sorted(_bank(), key=lambda c: c["viral_score"], reverse=True):
+        if c["saved"] < cutoff:
+            continue
+        sim, _ = T.closest_past(c["topic"] + " " + c["headline"], hist)
+        if sim < 0.5:
+            return c
+    return None
+
 def make_script(today: str) -> dict:
     notes, _ = research(today)
     ranking = []
+    fallback = False
     chosen = _override(today)
     if chosen:
         print("   Topic set by Vishnu for today:", chosen["topic"])
@@ -248,11 +280,21 @@ def make_script(today: str) -> dict:
             except Exception as e:
                 print(f"topic ranking failed (attempt {attempt}/4):", str(e)[:200])
                 if attempt == 4:
-                    raise RuntimeError("Topic ranking failed 4 times; not writing an unscored reel. Re-run the build later.") from e
+                    chosen = _from_bank(today)
+                    if not chosen:
+                        raise RuntimeError("Topic ranking failed 4 times and no saved runner-up topic is fresh enough; not writing an unscored reel. Re-run the build later.") from e
+                    print("   Ranking unavailable; using the saved runner-up topic:", chosen["topic"])
+                    fallback = True
+                    notes = f"- {chosen['headline']} (saved runner-up from {chosen['saved']})\n" + notes
+                    break
                 time.sleep(300)
-        chosen = ranking[0] if ranking else None
+        if not fallback:
+            chosen = ranking[0] if ranking else None
+            if ranking:
+                _save_bank(today, ranking, chosen)
     reel = write_script(today, notes, chosen).model_dump()
     reel["topic_ranking"] = ranking
+    reel["fallback_topic"] = fallback
     reel["scenes"].append({
         "speaker": "Unni", "line_ml": SIGN_OFF_ML, "line_en": SIGN_OFF_EN,
         "location": "verandah", "characters": [{"name": "Unni", "expression": "smile"}],

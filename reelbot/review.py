@@ -11,12 +11,13 @@ def body(script_path, video_url):
     claims = "\n".join(f"- {c}" for c in r["factual_claims"]) or "- none"
     rk = r.get("topic_ranking") or []
     ranking = "\n".join(f"| {c['viral_score']} | {_c(c['topic'])} | {c['relatability']}/{c['shareability']}/{c['comedy_potential']}/{c['emotional_punch']}/{c.get('usefulness','-')}/{c.get('conversation','-')}/{c.get('curiosity','-')}/{c['freshness']}/{c['safety']} | {_c(c['reason'])} |" for c in rk) or "| - | ranking unavailable | | |"
+    fb = "\n**Note:** topic ranking was unavailable today, so this is the best saved runner-up from a recent day's ranking." if r.get("fallback_topic") else ""
     cap = open(script_path.replace("script.json", "caption.txt"), encoding="utf-8").read()
     return f"""**Watch the reel:** {video_url}
 
 **Topic:** {r['topic']} ({r['pillar']})
 **Why today:** {r['why_today']}
-**Check before approving:** {r['risk_notes']}
+**Check before approving:** {r['risk_notes']}{fb}
 
 ### Approve
 Add the label **approved** to this issue (GitHub app: open the issue, tap Labels). It posts at 7 PM IST, or right away if it's already past 7.
