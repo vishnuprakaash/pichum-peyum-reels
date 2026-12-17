@@ -11,7 +11,7 @@ These rules are permanent. The script writer and the topic scorer read this file
 ## Topics
 5. **Score before choosing.** Every day, the best candidate topics from the news are scored for viral potential (relatable, shareable, funny, emotion, useful, conversation-starting, curiosity, fresh, safe; see rule 16). The top safe topic becomes the reel.
 6. **No repeats.** A topic that repeats or closely resembles anything in [TOPICS.md](TOPICS.md) scores as stale and is not chosen. The same story told from a new angle counts as a repeat.
-7. All guardrails in `prompts/channel_bible.md` apply (no communal angles, no named private people, no jokes about victims, no party names).
+7. All guardrails in `prompts/channel_bible.md` apply (no communal angles, no named private people, no jokes about victims, no party names). **On faith or other sensitive topics the story stays neutral:** it laughs at the situation, not at either camp, and never takes the side of the critics or the defenders in the comments.
 
 ## Video
 8. **Watermark** "@pottum.podiyum" in the top-right corner of every reel.
