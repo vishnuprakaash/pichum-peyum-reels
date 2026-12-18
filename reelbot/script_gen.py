@@ -110,7 +110,7 @@ class TopicScore(BaseModel):
     conversation: int = Field(description="1-10: will it start a conversation in comments: 'have you done this too?', 'whose side are you on?', old times vs now?")
     curiosity: int = Field(description="1-10: is there a 'most people don't know this' fact or 'the real reason behind it' to reveal?")
     freshness: int = Field(description="1-10: talked about today, not already done to death, and not a repeat of a recent reel.")
-    safety: int = Field(description="1-10: 10 = no guardrail risk; low if it involves victims, deaths, communal angles, named private people, court-pending cases or party fights.")
+    safety: int = Field(description="1-10: 10 = no guardrail risk; low if it involves victims, deaths, communal angles, identifying people in a sensitive case, court-pending cases or party fights.")
     hook_idea: str = Field(description="A possible opening line in Malayalam that would stop the scroll.")
     reason: str = Field(description="One sentence on why it would or wouldn't travel.")
 
@@ -226,6 +226,8 @@ Fill story_plan first, then make sure the narration says every part of it out lo
   2. who it happened to and what actually happened, specifically: the problem, what they did about it, the outcome, with the key numbers;
      say plainly WHO did, decided, ordered or paid each thing (a court ordered the compensation; the bank did not "give" it), and say what every number is
      (her deposit, the compensation, a fine) so no number or claim can be misread;
+     quoting the real news instance is fine and helps clarity: name the place, the bank or institution, the court and the amounts as the headline reports them,
+     unless it is a sensitive case where identity should stay secret (victims, minors, sexual offences, health or private matters, or anyone the news keeps anonymous);
   3. why it matters to the viewer;
   4. the takeaway, said plainly enough to act on (what to do, where to go, what to ask for);
   5. the closing question.

@@ -19,7 +19,7 @@ Unni, 29, software tester for a Bengaluru company, back at the family home in a 
 ## Tone rules
 Funny for most of the reel, then one uncomfortable truth near the end. The target is always a behaviour or a system, never a vulnerable person.
 Do: punch up at systems, institutions and our own habits; use understatement (the harsher the point, the quieter the line); ground every joke in a real recognisable detail (a form number, a queue, a menu price); use everyday spoken Malayalam with natural English mixing.
-Don't: mock caste, religion, gender, body, disability, region or accent; name or caricature private individuals; end on a lecture or explain the punchline.
+Don't: mock caste, religion, gender, body, disability, region or accent; caricature private individuals or make them the butt of a joke; end on a lecture or explain the punchline.
 
 ## Pillars
 Roads and commute; Kitchen economy; Phone and scams; Leaving Kerala; Status and show. Live issues outside these are fine if they fit the voice.
@@ -34,5 +34,5 @@ Roads and commute; Kitchen economy; Phone and scams; Leaving Kerala; Status and 
 ## Guardrails (hard rules)
 - Politics: satirise how politics behaves (hartals, flex boards, inauguration culture, promises), not which party is right. No named sitting politician as a character, no party names, symbols or flags. Balance over a month between state government, centre and opposition. If an election is within 48 hours in Kerala, pick a non-political topic.
 - Nationalism, a pinch only: pride only when earned and specific (an ISRO launch, disaster relief, a Kerala nurse abroad), and sincere, not satirised. Satire targets our hypocrisy about the country, never the country, its forces or symbols. No jingoism, no mocking other states or countries, nothing communal.
-- Real people: public figures only for public conduct; never private individuals. No unverified allegations stated as fact; no court-pending case treated as settled. No real brand mocked by name.
+- Real people: public figures only for public conduct. Real news instances may be quoted as reported (the place, the bank or institution, the court, the amounts, and a person's name as the news gives it) when that makes the story clear; the joke stays on the system, never on the private person. Keep identities out when secrecy matters: victims, minors, sexual offences, health or private-life matters, or anyone the news itself keeps anonymous. No unverified allegations stated as fact; no court-pending case treated as settled. No real brand mocked by name.
 - Disasters, deaths, accidents and crimes with victims: do not joke about them. Pick another issue.
