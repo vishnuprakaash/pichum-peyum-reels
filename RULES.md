@@ -48,3 +48,11 @@ These rules are permanent. The script writer and the topic scorer read this file
 
 ## Caption and voice sync
 18. **Verify on-screen text against the audio on every reel.** After the voice is made, the narration is listened to (Gemini, free tier) to find when each caption line is actually spoken, and the captions are timed to that. Any caption that does not match what the voice says is flagged in the Telegram preview ("Sync check"). If listening fails, captions snap to the pauses in the voice instead of being spread evenly.
+
+## Clear, self-explanatory story
+19. **Every reel and caption explains itself to someone who knows nothing** (Vishnu's permanent rule, 2026-12-18, project rule 15; it applies to every future reel, not just the FD reel that prompted it). A viewer who knows nothing must understand the story. The narration and the caption must state who, what happened, who did/decided/paid it (for example, a court ordered the compensation; the bank did not "give" it) and why it matters, in plain words, so no number or claim can be misread. No headline-only hooks, no unexplained context.
+    - The narration says, in order: a hook that states the real situation accurately (never a teaser that sounds like something else), who it happened to and what actually happened (the problem, what they did, the outcome, who decided or paid, and what each key number is), why it matters to the viewer, the takeaway plainly enough to act on, and the closing question.
+    - Quoting the real news instance is fine (Vishnu, 2026-12-18): name the place, bank or institution, court and amounts as the news reports them, unless it is a sensitive case where identity should stay secret (victims, minors, sexual offences, health or private matters, or anyone the news keeps anonymous). The joke stays on the system, never on a private person.
+    - Unni's general gripes are clearly his opinion and never stand in for missing facts.
+    - The Instagram caption follows the same shape: what happened (including who decided/paid), the takeaway, the closing question.
+    - The script writer runs a clarity check before answering, like the logic check: read as a stranger, and rewrite anything that could be misread.
