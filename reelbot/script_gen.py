@@ -37,15 +37,23 @@ class Cover(BaseModel):
     location: Location
     prop: Literal["none", "phone_buffering", "phone_message", "money"] = Field(description="Optional prop drawn beside the character.")
 
+class StoryPlan(BaseModel):
+    who: str = Field(description="Who this happened to, in plain words a stranger understands (e.g. 'a woman in Thrissur', 'KSRTC passengers').")
+    what_happened: str = Field(description="What actually happened, in 1-2 plain sentences told to someone who has NOT seen the news: the problem, what they did, the outcome. Only facts from the headline.")
+    why_it_matters: str = Field(description="Why an ordinary Malayali should care: how the same thing can happen to them.")
+    takeaway: str = Field(description="The one concrete thing the viewer can do if it happens to them (a right, where to complain, what to ask for, a money-saving step).")
+    closing_question: str = Field(description="The rhetorical question the story ends on, tied to this topic.")
+
 class Reel(BaseModel):
     topic: str
     pillar: Literal["Roads and commute", "Kitchen economy", "Phone and scams", "Leaving Kerala", "Status and show", "Breaking stereotypes", "Other live issue"]
     why_today: str = Field(description="One sentence on the news hook and why it is live today.")
     factual_claims: List[str] = Field(description="Every factual claim the script relies on, each with the source it came from.")
     risk_notes: str = Field(description="Anything a human reviewer should double-check (named public figures, court cases, sensitive groups). Write 'none' if nothing.")
+    story_plan: StoryPlan = Field(description="Plan this BEFORE writing scenes. The scenes must tell every part of it out loud.")
     scenes: List[Scene] = Field(description="6 to 10 scenes that, read in order, form ONE continuous spoken story. Do NOT include the sign-off; it is added automatically.")
-    caption_ml: str = Field(description="One-line Malayalam hook for the Instagram caption.")
-    caption_en: str = Field(description="English gloss of the hook.")
+    caption_ml: str = Field(description="Instagram caption in simple Malayalam, three short parts separated by a blank line: (1) what happened, told so someone who never saw the news understands it (who, the problem, what they did, the outcome); (2) the takeaway: what the viewer can do if it happens to them; (3) the closing question from the story. No hashtags, no like/follow/share asks.")
+    caption_en: str = Field(description="One or two plain English sentences: what happened and the takeaway.")
     hashtags: List[str] = Field(description="3 to 5 hashtags without spaces.")
     yt_title: str = Field(description="YouTube Shorts title: a curiosity hook in Malayalam (a few English words allowed), max 80 characters, no hashtags, never misleading.")
     yt_description: str = Field(description="YouTube description, different from the Instagram caption: 2 to 4 short lines in simple Malayalam with an English line, saying what the story is about, the one useful takeaway, and a curiosity angle. No like/follow/subscribe/share asks, no hashtags.")
@@ -210,9 +218,21 @@ WHAT MAKES IT SHAREABLE (weave these into the same continuous story; never bolt 
 - Curiosity: include one "most people don't know this" fact or "the real reason behind it", taken only from the headlines.
 - Conversation: end the story (just before the sign-off) on a line that makes people want to reply, like Unni wondering aloud "have you been through this too?" or "whose side are you on?". It must stay a natural rhetorical line, never an explicit "comment below", "like", "share" or "follow" (the fixed sign-off already has the only follow/subscribe line).
 - Simplicity: everyday words, one clear message, short sentences.
+CLARITY (as important as the hook): a viewer who has never seen the news must understand the whole thing in one watch, with no outside context.
+Fill story_plan first, then make sure the narration says every part of it out loud, in this order:
+  1. the hook, which states the real situation (a striking but accurate fact), never a teaser that hides what happened or sounds like something else
+     (for example "she went to collect her FD and got 4 lakh" sounds like a windfall; say it was a court award after the bank refused to pay);
+  2. who it happened to and what actually happened, specifically: the problem, what they did about it, the outcome, with the key numbers;
+  3. why it matters to the viewer;
+  4. the takeaway, said plainly enough to act on (what to do, where to go, what to ask for);
+  5. the closing question.
+Keep the real event and Unni's general commentary clearly apart. A general gripe ("banks always say 'system down'") must sound like Unni's opinion
+("നമുക്കൊക്കെ അറിയാം..."), never like a detail of this case, and must never replace a missing fact. The satire sits on top of the facts; it never stands in for them.
+For the takeaway you may use well-known, stable general facts (a consumer right, where to file a complaint), stated generally; everything about the event itself comes only from the headlines.
 Total spoken length 45 to 65 seconds (about 90 to 140 Malayalam words), before the sign-off.
 Write the way people in Kerala actually talk, not newspaper Malayalam.
 Before answering, read all the lines in order as one piece; if any line does not follow from the previous one, rewrite it.
+Then read it once more as a stranger who has not seen the news: if they could not say who it happened to, what happened, and what to do about it, rewrite it.
 LOGIC CHECK: the satire may contrast two facts only if they really connect (the same money, the same people, a real cause). Never make one fact "explain" an unrelated one (for example a big statewide total and a shortage of coins at a tea shop), and never state a claim that the headlines do not support, such as where "most" of some money goes. If a punchline needs such a stretch, write a different one.
 If the topic is a "Breaking stereotypes" story: tell it as an original, warm slice of life with our cast (a stereotype everyone
 assumes, and how the story quietly turns it upside down), funny first, the stereotype broken gently by the story itself, no lecture, no news claims needed.

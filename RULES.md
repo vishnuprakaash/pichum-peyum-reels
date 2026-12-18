@@ -48,3 +48,6 @@ These rules are permanent. The script writer and the topic scorer read this file
 
 ## Caption and voice sync
 18. **Verify on-screen text against the audio on every reel.** After the voice is made, the narration is listened to (Gemini, free tier) to find when each caption line is actually spoken, and the captions are timed to that. Any caption that does not match what the voice says is flagged in the Telegram preview ("Sync check"). If listening fails, captions snap to the pauses in the voice instead of being spread evenly.
+
+## Clear, self-explanatory story
+19. **Every reel explains itself to someone who has never seen the news** (Vishnu, 2026-12-18, after the FD reel felt like "random blabber"). The narration says, in order: a hook that states the real situation accurately (never a teaser that sounds like something else), who it happened to and what actually happened (the problem, what they did, the outcome, the key numbers), why it matters to the viewer, the takeaway plainly enough to act on, and the closing question. Unni's general gripes are clearly his opinion and never stand in for missing facts. The Instagram caption follows the same shape: what happened, the takeaway, the closing question.

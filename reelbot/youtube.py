@@ -27,7 +27,7 @@ def title_for(script_path, caption):
     """The Malayalam hook from the script (else the caption's first line), plus #Shorts, within YouTube's 100 chars."""
     hook = ""
     try:
-        hook = json.load(open(script_path, encoding="utf-8")).get("caption_ml", "")
+        hook = (json.load(open(script_path, encoding="utf-8")).get("caption_ml", "").strip().splitlines() or [""])[0]
     except Exception:
         pass
     hook = (hook or caption.strip().splitlines()[0]).replace("<", "").replace(">", "").strip()
