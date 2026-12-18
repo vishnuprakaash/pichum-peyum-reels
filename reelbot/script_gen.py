@@ -40,6 +40,7 @@ class Cover(BaseModel):
 class StoryPlan(BaseModel):
     who: str = Field(description="Who this happened to, in plain words a stranger understands (e.g. 'a woman in Thrissur', 'KSRTC passengers').")
     what_happened: str = Field(description="What actually happened, in 1-2 plain sentences told to someone who has NOT seen the news: the problem, what they did, the outcome. Only facts from the headline.")
+    who_decided_or_paid: str = Field(description="Who did, decided, ordered or paid each key thing, and every key number with what it is (e.g. 'the consumer court ordered the bank to pay Rs 4 lakh compensation; her FD was Rs 1 lakh'), never 'the bank gave 4 lakh'. Write 'none' only if there is no actor or number.")
     why_it_matters: str = Field(description="Why an ordinary Malayali should care: how the same thing can happen to them.")
     takeaway: str = Field(description="The one concrete thing the viewer can do if it happens to them (a right, where to complain, what to ask for, a money-saving step).")
     closing_question: str = Field(description="The rhetorical question the story ends on, tied to this topic.")
@@ -52,7 +53,7 @@ class Reel(BaseModel):
     risk_notes: str = Field(description="Anything a human reviewer should double-check (named public figures, court cases, sensitive groups). Write 'none' if nothing.")
     story_plan: StoryPlan = Field(description="Plan this BEFORE writing scenes. The scenes must tell every part of it out loud.")
     scenes: List[Scene] = Field(description="6 to 10 scenes that, read in order, form ONE continuous spoken story. Do NOT include the sign-off; it is added automatically.")
-    caption_ml: str = Field(description="Instagram caption in simple Malayalam, three short parts separated by a blank line: (1) what happened, told so someone who never saw the news understands it (who, the problem, what they did, the outcome); (2) the takeaway: what the viewer can do if it happens to them; (3) the closing question from the story. No hashtags, no like/follow/share asks.")
+    caption_ml: str = Field(description="Instagram caption in simple Malayalam, three short parts separated by a blank line: (1) what happened, told so someone who never saw the news understands it (who, the problem, what they did, the outcome, who decided/ordered/paid it, and what each number is, e.g. 'court ordered the bank to pay', never 'bank gave'); (2) the takeaway: what the viewer can do if it happens to them; (3) the closing question from the story. No hashtags, no like/follow/share asks.")
     caption_en: str = Field(description="One or two plain English sentences: what happened and the takeaway.")
     hashtags: List[str] = Field(description="3 to 5 hashtags without spaces.")
     yt_title: str = Field(description="YouTube Shorts title: a curiosity hook in Malayalam (a few English words allowed), max 80 characters, no hashtags, never misleading.")
@@ -223,6 +224,8 @@ Fill story_plan first, then make sure the narration says every part of it out lo
   1. the hook, which states the real situation (a striking but accurate fact), never a teaser that hides what happened or sounds like something else
      (for example "she went to collect her FD and got 4 lakh" sounds like a windfall; say it was a court award after the bank refused to pay);
   2. who it happened to and what actually happened, specifically: the problem, what they did about it, the outcome, with the key numbers;
+     say plainly WHO did, decided, ordered or paid each thing (a court ordered the compensation; the bank did not "give" it), and say what every number is
+     (her deposit, the compensation, a fine) so no number or claim can be misread;
   3. why it matters to the viewer;
   4. the takeaway, said plainly enough to act on (what to do, where to go, what to ask for);
   5. the closing question.
@@ -232,7 +235,8 @@ For the takeaway you may use well-known, stable general facts (a consumer right,
 Total spoken length 45 to 65 seconds (about 90 to 140 Malayalam words), before the sign-off.
 Write the way people in Kerala actually talk, not newspaper Malayalam.
 Before answering, read all the lines in order as one piece; if any line does not follow from the previous one, rewrite it.
-Then read it once more as a stranger who has not seen the news: if they could not say who it happened to, what happened, and what to do about it, rewrite it.
+CLARITY CHECK: then read it once more, and the caption too, as a stranger who has not seen the news. If they could not say who it happened to, what happened,
+who did/decided/paid it, what each number means, why it matters and what to do about it, or if any line could be read as something else, rewrite it.
 LOGIC CHECK: the satire may contrast two facts only if they really connect (the same money, the same people, a real cause). Never make one fact "explain" an unrelated one (for example a big statewide total and a shortage of coins at a tea shop), and never state a claim that the headlines do not support, such as where "most" of some money goes. If a punchline needs such a stretch, write a different one.
 If the topic is a "Breaking stereotypes" story: tell it as an original, warm slice of life with our cast (a stereotype everyone
 assumes, and how the story quietly turns it upside down), funny first, the stereotype broken gently by the story itself, no lecture, no news claims needed.
