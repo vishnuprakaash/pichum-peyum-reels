@@ -4,7 +4,7 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
-| 2026-12-18 | Consumer court awards ₹4 lakh compensation to woman after bank withholds ₹1 lakh fixed deposit for years | Other live issue | 8.55 | no |  |
+| 2026-12-18 | Consumer court awards ₹4 lakh compensation to woman after bank withholds ₹1 lakh fixed deposit for years | Other live issue | 8.55 | [yes](https://www.instagram.com/reel/DhEosowTinW/) |  |
 | 2026-12-17 | Devaswom Board statement calling eating Sabarimala aravana with ice cream improper misuse | Other live issue |  | [yes](https://www.instagram.com/reel/DhCEylAgemt/) |  |
 | 2026-12-17 | NRK remittances touch Rs 970 crore a day in Kerala | Kitchen economy |  | [yes](https://www.instagram.com/reel/DhCKt8fB1p5/) |  |
 | 2026-12-16 | Rebranding local toddy as high-end tourism in homestays while everyday shops face stigma | Status and show | 8.6 | no |  |
