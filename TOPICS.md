@@ -4,7 +4,7 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
-| 2026-12-19 | Kerala HC rules adults entitled to correct birth register names after deadline | Leaving Kerala | 8.55 | no |  |
+| 2026-12-19 | Kerala HC rules adults entitled to correct birth register names after deadline | Leaving Kerala | 8.55 | [yes](https://www.instagram.com/reel/DhHNdo4CfxC/) |  |
 | 2026-12-18 | Consumer court awards ₹4 lakh compensation to woman after bank withholds ₹1 lakh fixed deposit for years | Other live issue | 8.55 | [yes](https://www.instagram.com/reel/DhEosowTinW/) |  |
 | 2026-12-18 | Consumer court orders bank to pay ₹4 lakh to Kerala woman over withheld ₹1 lakh FD | Kitchen economy |  | [yes](https://www.instagram.com/reel/DhEvSUGvFei/) |  |
 | 2026-12-17 | Devaswom Board statement calling eating Sabarimala aravana with ice cream improper misuse | Other live issue |  | [yes](https://www.instagram.com/reel/DhCEylAgemt/) |  |
