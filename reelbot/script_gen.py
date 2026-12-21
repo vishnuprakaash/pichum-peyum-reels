@@ -56,9 +56,6 @@ class Reel(BaseModel):
     caption_ml: str = Field(description="Instagram caption in simple Malayalam, three short parts separated by a blank line: (1) what happened, told so someone who never saw the news understands it (who, the problem, what they did, the outcome, who decided/ordered/paid it, and what each number is, e.g. 'court ordered the bank to pay', never 'bank gave'); (2) the takeaway: what the viewer can do if it happens to them; (3) the closing question from the story. No hashtags, no like/follow/share asks.")
     caption_en: str = Field(description="One or two plain English sentences: what happened and the takeaway.")
     hashtags: List[str] = Field(description="3 to 5 hashtags without spaces.")
-    yt_title: str = Field(description="YouTube Shorts title: a curiosity hook in Malayalam (a few English words allowed), max 80 characters, no hashtags, never misleading.")
-    yt_description: str = Field(description="YouTube description, different from the Instagram caption: 2 to 4 short lines in simple Malayalam with an English line, saying what the story is about, the one useful takeaway, and a curiosity angle. No like/follow/subscribe/share asks, no hashtags.")
-    yt_tags: List[str] = Field(description="8 to 15 YouTube search tags (no #): the topic in Malayalam and English, Kerala places or terms it touches, plus 'Malayalam comedy', 'Kerala satire', 'Pottum Podiyum'.")
     cover: Cover = Field(description="A click-bait Instagram cover image that matches this reel's hook (never misleading about the topic).")
 
 def _history():
