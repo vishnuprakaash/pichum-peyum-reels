@@ -4,7 +4,7 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
-| 2026-12-21 | Dynamic pricing pushes up Christmas-New Year travel fares to Kerala to absurd levels | Roads and commute | 8.75 | no |  |
+| 2026-12-21 | Dynamic pricing pushes up Christmas-New Year travel fares to Kerala to absurd levels | Roads and commute | 8.75 | [yes](https://www.instagram.com/reel/DhMa81GBvXj/) |  |
 | 2026-12-20 | KSEB hiring social media influencers to boost PR and fight criticism | Other live issue | 8.7 | [yes](https://www.instagram.com/reel/DhJyLHAQIb4/) |  |
 | 2026-12-19 | Kerala HC rules adults entitled to correct birth register names after deadline | Leaving Kerala | 8.55 | [yes](https://www.instagram.com/reel/DhHNdo4CfxC/) |  |
 | 2026-12-18 | Consumer court awards ₹4 lakh compensation to woman after bank withholds ₹1 lakh fixed deposit for years | Other live issue | 8.55 | [yes](https://www.instagram.com/reel/DhEosowTinW/) |  |
