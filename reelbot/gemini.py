@@ -9,7 +9,8 @@ def client():
     if _client is None:
         # Speech generation is only on the v1beta API.
         _client = genai.Client(api_key=os.environ["GEMINI_API_KEY"],
-                               http_options=types.HttpOptions(api_version=os.getenv("GEMINI_API_VERSION", "v1beta")))
+                               http_options=types.HttpOptions(api_version=os.getenv("GEMINI_API_VERSION", "v1beta"),
+                                                              timeout=150_000))   # ms; a busy model once hung for 16 minutes
     return _client
 
 def retry(fn, tries=6, what="Gemini call"):

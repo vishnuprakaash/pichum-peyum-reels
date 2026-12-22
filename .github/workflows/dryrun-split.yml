@@ -18,7 +18,6 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           REEL_DATE: "2026-12-23"
           TTS_MODEL: gemini-3.8-flash-lite-tts   # leave the main voice model's daily limit for the real build
-          TEXT_MODEL: gemini-3.5-flash           # same for the text models
         run: timeout -s INT 27m python -u -X faulthandler -m reelbot.make   # nothing is committed, released or posted
       - if: always()
         uses: actions/upload-artifact@v4
