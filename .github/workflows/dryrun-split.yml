@@ -15,13 +15,9 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core && fc-cache -f
       - run: pip install -r requirements.txt
       - env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: |
-          for D in 2026-12-21 2026-12-22; do  # dry run
-            mkdir -p out/$D && gh release download reel-$D -p script.json -p narration.wav -D out/$D
-            time PYTHONPATH=. python .dryrun/run.py $D
-          done
+          REEL_DATE: "2026-12-23"
+        run: python -m reelbot.make   # a brand new story; nothing is committed, released or posted
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: dry, path: out/, retention-days: 1}
