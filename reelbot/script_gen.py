@@ -214,7 +214,7 @@ WHAT MAKES IT SHAREABLE (weave these into the same continuous story; never bolt 
 - Emotion: the laugh comes first; let surprise, nostalgia (how it was in our time vs now), warmth or a small inspiring note show up only where it fits.
 - Usefulness: leave the viewer with one concrete takeaway they can use (a right, a money-saving point, what to do when it happens to them), said in Unni's voice as part of the story.
 - Curiosity: include one "most people don't know this" fact or "the real reason behind it", taken only from the headlines.
-- Conversation: end the story (just before the sign-off) on a line that makes people want to reply, like Unni wondering aloud "have you been through this too?" or "whose side are you on?". It must stay a natural rhetorical line, never an explicit "comment below", "like", "share" or "follow" (the fixed sign-off already has the only follow/subscribe line).
+- Conversation: end the story (just before the sign-off) on a line that makes people want to reply, like Unni wondering aloud "have you been through this too?" or "whose side are you on?". It must stay a natural rhetorical line, never an explicit "comment below", "like", "share" or "follow" (the fixed sign-off already has the only follow line).
 - Simplicity: everyday words, one clear message, short sentences.
 CLARITY (as important as the hook): a viewer who has never seen the news must understand the whole thing in one watch, with no outside context.
 Fill story_plan first, then make sure the narration says every part of it out loud, in this order:
