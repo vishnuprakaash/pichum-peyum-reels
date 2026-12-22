@@ -21,6 +21,9 @@ INK = P.OUT
 SIZES = {"small": 150, "medium": 230, "large": 330, "huge": 450}
 OWN = ("rupee_note", "rupee_coin", "bill", "phone", "board", "newspaper", "speech_bubble", "chaya", "kerala_bus")
 
+# emoji that show dollars, yen or euros become rupees
+RUPEES = {**{c: "rupee_note" for c in "💵💴💶💷💸"}, "💰": "rupee_coin", "💲": "rupee_coin", "🏦": "🏛️"}
+
 Place = Literal["street", "highway", "village", "beach", "city", "sky", "home", "kitchen", "shop", "office", "bank",
                 "court", "hospital", "school", "station", "hall", "plain"]
 
@@ -103,7 +106,7 @@ def _usable(planned, beats, facts):
             return None
         items = []
         for it in b["items"][:5]:
-            it = dict(it, what=it["what"].strip(), label=it["label"].strip()[:16])
+            it = dict(it, what=RUPEES.get(it["what"].strip(), it["what"].strip()), label=it["label"].strip()[:16])
             if any(re.sub(r"\D", "", n) not in known for n in re.findall(r"\d[\d,]*", it["label"])):
                 it["label"] = ""
             if not it["label"] and it["what"] in ("board", "speech_bubble"):
@@ -181,7 +184,9 @@ def _art():
 def _icon(ch):
     icons, chars = _art()
     code = [f"{ord(c):x}" for c in ch]
-    for key in ("-".join(code), "-".join(c for c in code if c != "fe0f")):
+    bare = [c for c in code if c != "fe0f"]
+    brown = "-".join([bare[0], "1f3fd", *bare[1:]]) if bare else ""      # people get a skin tone like our cast's
+    for key in (brown, "-".join(code), "-".join(bare)):
         if key in chars and chars[key] in icons:
             return icons[chars[key]]
     return None
@@ -306,7 +311,7 @@ def backdrop(place, light, seed):
         floor = tuple(int(v * 0.62) for v in wall)
         d.rectangle([0, 0, W, 700], fill=wall); d.rectangle([0, 700, W, PH], fill=floor); d.rectangle([0, 684, W, 704], fill=tuple(int(v * 0.8) for v in wall))
         wx = rnd.choice([90, 640])                                       # window with the time of day in it
-        if place not in ("court", "shop"):
+        if place not in ("court", "shop", "bank", "hall"):
             P._grad(d, (wx, 200, wx + 330, 470), *SKIES[light]); d.rectangle([wx, 200, wx + 330, 470], outline=INK, width=8)
             d.line([(wx + 165, 200), (wx + 165, 470)], fill=INK, width=6); d.line([(wx, 335), (wx + 330, 335)], fill=INK, width=6)
         ox = 640 if wx == 90 else 90
@@ -339,7 +344,7 @@ def backdrop(place, light, seed):
                 for k in range(4 + (x // 72) % 3): d.ellipse([x + 14, 150 + k * 44, x + 54, 190 + k * 44], fill=(250, 186, 50) if k % 2 else (255, 250, 240), outline=INK, width=2)
         if dark: im = Image.blend(im, Image.new("RGB", im.size, (30, 30, 70)), 0.25)
     else:
-        sky = SKIES[light]; P._grad(d, (0, 0, W, 700), *sky)
+        sky = SKIES[light]; P._grad(d, (0, 0, W, PH if place == "sky" else 700), *sky)
         sx = rnd.randint(140, 760)
         if light != "rain": d.ellipse([sx, 170, sx + 120, 290], fill=(244, 240, 214) if dark else (255, 226, 110))
         if dark:
@@ -403,8 +408,10 @@ class Top:
 
     @staticmethod
     def _item(it, prev, n):
-        # vehicles and other emoji are drawn facing left
-        im = art(it["what"], it["label"], it["expression"], it["size"], it["count"], it["to_x"] > it["x"] + 8)
+        # emoji vehicles are drawn facing left, except these flying ones; turn them to face the way they travel
+        dx = it["to_x"] - it["x"]
+        turned = dx < -8 if it["what"][:1] in ("✈", "🛩", "🚀") else dx > 8 and it["on_ground"]
+        im = art(it["what"], it["label"], it["expression"], it["size"], it["count"], turned)
         if im.width > 900 or im.height > 640 and not it["what"].startswith("person:"):
             im = im.copy(); im.thumbnail((900, 640), Image.LANCZOS)
         def spot(x, y, stays):
