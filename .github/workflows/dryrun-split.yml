@@ -7,17 +7,26 @@ permissions:
 jobs:
   dry:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.12", cache: pip}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core && fc-cache -f
-      - run: pip install -r requirements.txt
+        with: {python-version: "3.12"}
+      - run: pip install -q "google-genai>=2.25.0"
       - env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          REEL_DATE: "2026-12-23"
-        run: timeout -s INT 27m python -u -X faulthandler -m reelbot.make   # a brand new story; nothing is committed, released or posted
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: {name: dry, path: out/, retention-days: 1}
+        run: |
+          cat > m.py <<'P'
+          from google import genai
+          from google.genai import types
+          c = genai.Client(http_options=types.HttpOptions(api_version="v1beta"))
+          names = [m.name.split("/")[-1] for m in c.models.list() if "generateContent" in (m.supported_actions or [])]
+          print("ALL", names)
+          want = [n for n in names if "flash" in n and not any(k in n for k in ("tts", "image", "live", "audio", "3.8-flash"))  or n == "gemini-3.8-flash-lite"]
+          for n in want[:8]:
+              try:
+                  r = c.models.generate_content(model=n, contents="Reply with the word OK.")
+                  print("WORKS", n, (r.text or "")[:20])
+              except Exception as e:
+                  print("NO", n, str(e)[:120])
+          P
+          timeout 6m python -u m.py
