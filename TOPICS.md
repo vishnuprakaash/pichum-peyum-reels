@@ -4,6 +4,14 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
+| 2026-12-22 | Fake biodegradable carry bags sold in Kerala shops while real eco-friendly makers struggle | Kitchen economy | 8.25 | [yes](https://www.instagram.com/reel/DhO8TlLIXBw/) |  |
+| 2026-12-21 | Dynamic pricing pushes up Christmas-New Year travel fares to Kerala to absurd levels | Roads and commute | 8.75 | [yes](https://www.instagram.com/reel/DhMa81GBvXj/) |  |
+| 2026-12-20 | KSEB hiring social media influencers to boost PR and fight criticism | Other live issue | 8.7 | [yes](https://www.instagram.com/reel/DhJyLHAQIb4/) |  |
+| 2026-12-19 | Kerala HC rules adults entitled to correct birth register names after deadline | Leaving Kerala | 8.55 | [yes](https://www.instagram.com/reel/DhHNdo4CfxC/) |  |
+| 2026-12-18 | Consumer court awards ₹4 lakh compensation to woman after bank withholds ₹1 lakh fixed deposit for years | Other live issue | 8.55 | [yes](https://www.instagram.com/reel/DhEosowTinW/) |  |
+| 2026-12-18 | Consumer court orders bank to pay ₹4 lakh to Kerala woman over withheld ₹1 lakh FD | Kitchen economy |  | [yes](https://www.instagram.com/reel/DhEvSUGvFei/) |  |
+| 2026-12-17 | Devaswom Board statement calling eating Sabarimala aravana with ice cream improper misuse | Other live issue |  | [yes](https://www.instagram.com/reel/DhCEylAgemt/) |  |
+| 2026-12-17 | NRK remittances touch Rs 970 crore a day in Kerala | Kitchen economy |  | [yes](https://www.instagram.com/reel/DhCKt8fB1p5/) |  |
 | 2026-12-16 | Rebranding local toddy as high-end tourism in homestays while everyday shops face stigma | Status and show | 8.6 | no |  |
 | 2026-12-15 | Community forums launched to curb youth migration while youth queue for IELTS | Leaving Kerala | 8.55 | [yes](https://www.instagram.com/reel/Dg86T6Dl4nG/) |  |
 | 2026-12-14 | Sabarimala free virtual queue tickets sold for ₹200 to ₹450 by counterfeit racket | Other live issue | 8.65 | yes | Posted manually by Vishnu (API upload refused) |

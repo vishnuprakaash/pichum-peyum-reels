@@ -5,8 +5,7 @@ from typing import List
 import numpy as np, soundfile as sf
 from pydantic import BaseModel, Field
 from google.genai import types
-from .gemini import client, retry
-from .config import TEXT_MODEL
+from .gemini import generate
 
 class ChunkTime(BaseModel):
     i: int = Field(description="Chunk number as given.")
@@ -26,10 +25,8 @@ def _gemini(wav, texts):
     prompt = ("This is a Malayalam narration. Below are its on-screen caption chunks in order. For EVERY chunk, give the exact "
               "start and end time in seconds when it is spoken in the audio, and write what you actually hear for that chunk. "
               "Times must be in order and must not overlap.\n\n" + listing)
-    r = retry(lambda: client().models.generate_content(
-        model=TEXT_MODEL,
-        contents=[types.Part.from_bytes(data=audio, mime_type="audio/wav"), prompt],
-        config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=Alignment, temperature=0)),
+    r = generate([types.Part.from_bytes(data=audio, mime_type="audio/wav"), prompt],
+        types.GenerateContentConfig(response_mime_type="application/json", response_schema=Alignment, temperature=0),
         what="caption alignment")
     al = r.parsed if isinstance(r.parsed, Alignment) else Alignment.model_validate_json(r.text)
     return sorted(al.chunks, key=lambda c: c.i)

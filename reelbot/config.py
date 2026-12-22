@@ -7,11 +7,13 @@ DATA = ROOT / "data"
 PROMPTS = ROOT / "prompts"
 
 TEXT_MODEL = os.getenv("TEXT_MODEL", "gemini-3.8-flash")
+# Free-tier limits are per model per day (20 requests on 2026-12-22), so when one is used up the next one is tried.
+TEXT_FALLBACKS = ["gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3-flash-preview", "gemini-flash-lite-latest"]
 TTS_MODEL = os.getenv("TTS_MODEL", "gemini-3.8-flash-tts")
 TTS_FALLBACKS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"]
 
-SIGN_OFF_ML = "ഇതൊക്കെ ചുമ്മാ പൊട്ടും പൊടിയും ആണ് കേട്ടോ... <short pause> പക്ഷേ പെറുക്കി വെച്ചാൽ കാര്യമുണ്ട്. നാളെയും പെറുക്കാൻ follow/subscribe ചെയ്യാം."
-SIGN_OFF_EN = "It's all just bits and crumbs, really... but gather them up and they add up. Follow/subscribe to pick up more tomorrow too."
+SIGN_OFF_ML = "ഇതൊക്കെ ചുമ്മാ പൊട്ടും പൊടിയും ആണ് കേട്ടോ... <short pause> പക്ഷേ പെറുക്കി വെച്ചാൽ കാര്യമുണ്ട്. നാളെയും പെറുക്കാൻ follow ചെയ്യാം."
+SIGN_OFF_EN = "It's all just bits and crumbs, really... but gather them up and they add up. Follow to pick up more tomorrow too."
 
 # Voices and style notes from the channel bible.
 VOICES = {

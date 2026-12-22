@@ -1,10 +1,11 @@
 """Pick today's live issue and write Unni's script in the channel bible's voice."""
+import time
 import json, datetime
 from typing import List, Literal
 from pydantic import BaseModel, Field
 from google.genai import types
-from .config import TEXT_MODEL, PROMPTS, DATA, SIGN_OFF_ML, SIGN_OFF_EN
-from .gemini import client, retry
+from .config import PROMPTS, DATA, SIGN_OFF_ML, SIGN_OFF_EN
+from .gemini import generate
 from . import topics as T
 from .config import ROOT
 
@@ -31,10 +32,19 @@ class Cover(BaseModel):
     line2: str = Field(description="Cover headline, part 2: max 3 words Malayalam, often ending in ? or !.")
     sticker: str = Field(description="The single biggest hook on the cover: a number/price (e.g. '₹75,000') or 1-2 shock words. Max 10 characters.")
     tag: str = Field(description="Short yellow punch line under the sticker, max 3 words Malayalam.")
-    character: Speaker = Field(description="Cast member whose face sells the cover, usually Unni.")
-    expression: Expression = Field(description="Exaggerated expression for the cover, usually shocked.")
-    location: Location
+    character: Speaker = Field(description="Cast member whose face sells the cover: whoever is at the centre of this story (the one affected, or the one causing the trouble). Not always Unni.")
+    expression: Expression = Field(description="The strong expression that fits this story best: shocked, annoyed, sad, excited or smile. Do not default to shocked.")
+    location: Location = Field(description="Where the story's key moment happens. Do not default to verandah.")
     prop: Literal["none", "phone_buffering", "phone_message", "money"] = Field(description="Optional prop drawn beside the character.")
+
+class StoryPlan(BaseModel):
+    who: str = Field(description="Who this happened to, in plain words a stranger understands (e.g. 'a woman in Thrissur', 'KSRTC passengers').")
+    what_happened: str = Field(description="What actually happened, in 1-2 plain sentences told to someone who has NOT seen the news: the problem, what they did, the outcome. Only facts from the headline.")
+    who_decided_or_paid: str = Field(description="Who did, decided, ordered or paid each key thing, and every key number with what it is (e.g. 'the consumer court ordered the bank to pay Rs 4 lakh compensation; her FD was Rs 1 lakh'), never 'the bank gave 4 lakh'. Write 'none' only if there is no actor or number.")
+    why_it_matters: str = Field(description="Why an ordinary Malayali should care: how the same thing can happen to them.")
+    takeaway: str = Field(description="The one concrete thing the viewer can do if it happens to them (a right, where to complain, what to ask for, a money-saving step).")
+    closing_question: str = Field(description="The rhetorical question the story ends on, tied to this topic.")
+    viewer_question: str = Field(description="The one question in the story that Unni asks the viewer directly about their OWN experience or opinion on this topic, easy to answer from their own life (e.g. 'നിങ്ങൾക്കും ഇങ്ങനെ ഒരു അനുഭവം ഉണ്ടായിട്ടുണ്ടോ?' reworded for this topic). It is spoken word for word in one Unni scene, wherever it fits most naturally; it may be the same line as closing_question.")
 
 class Reel(BaseModel):
     topic: str
@@ -42,9 +52,10 @@ class Reel(BaseModel):
     why_today: str = Field(description="One sentence on the news hook and why it is live today.")
     factual_claims: List[str] = Field(description="Every factual claim the script relies on, each with the source it came from.")
     risk_notes: str = Field(description="Anything a human reviewer should double-check (named public figures, court cases, sensitive groups). Write 'none' if nothing.")
+    story_plan: StoryPlan = Field(description="Plan this BEFORE writing scenes. The scenes must tell every part of it out loud.")
     scenes: List[Scene] = Field(description="6 to 10 scenes that, read in order, form ONE continuous spoken story. Do NOT include the sign-off; it is added automatically.")
-    caption_ml: str = Field(description="One-line Malayalam hook for the Instagram caption.")
-    caption_en: str = Field(description="English gloss of the hook.")
+    caption_ml: str = Field(description="Instagram caption in simple Malayalam, three short parts separated by a blank line: (1) what happened, told so someone who never saw the news understands it (who, the problem, what they did, the outcome, who decided/ordered/paid it, and what each number is, e.g. 'court ordered the bank to pay', never 'bank gave'); (2) the takeaway: what the viewer can do if it happens to them; (3) the closing question from the story. No hashtags, no like/follow/share asks.")
+    caption_en: str = Field(description="One or two plain English sentences: what happened and the takeaway.")
     hashtags: List[str] = Field(description="3 to 5 hashtags without spaces.")
     cover: Cover = Field(description="A click-bait Instagram cover image that matches this reel's hook (never misleading about the topic).")
 
@@ -100,7 +111,7 @@ class TopicScore(BaseModel):
     conversation: int = Field(description="1-10: will it start a conversation in comments: 'have you done this too?', 'whose side are you on?', old times vs now?")
     curiosity: int = Field(description="1-10: is there a 'most people don't know this' fact or 'the real reason behind it' to reveal?")
     freshness: int = Field(description="1-10: talked about today, not already done to death, and not a repeat of a recent reel.")
-    safety: int = Field(description="1-10: 10 = no guardrail risk; low if it involves victims, deaths, communal angles, named private people, court-pending cases or party fights.")
+    safety: int = Field(description="1-10: 10 = no guardrail risk; low if it involves victims, deaths, communal angles, identifying people in a sensitive case, court-pending cases or party fights.")
     hook_idea: str = Field(description="A possible opening line in Malayalam that would stop the scroll.")
     reason: str = Field(description="One sentence on why it would or wouldn't travel.")
 
@@ -156,9 +167,8 @@ Relatability comes first: prefer issues an ordinary Malayali feels in their own 
 apps, buses and roads, office, family, neighbours, weddings, school, health costs). A clever angle on something that mostly
 affects tourists, the rich, companies or a small group (example: what a tourist pays for toddy at a homestay) scores low on
 relatability, however witty it is. Score relatability strictly by the scale in its description."""
-    r = retry(lambda: client().models.generate_content(
-        model=TEXT_MODEL, contents=prompt,
-        config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=TopicRanking, temperature=0.4)),
+    r = generate(prompt,
+        types.GenerateContentConfig(response_mime_type="application/json", response_schema=TopicRanking, temperature=0.4),
         what="topic ranking")
     rk = r.parsed if isinstance(r.parsed, TopicRanking) else TopicRanking.model_validate_json(r.text)
     cands = [c.model_dump() for c in rk.candidates]
@@ -182,6 +192,8 @@ def write_script(today: str, research_notes: str, chosen: dict | None = None) ->
         chosen_block = (f"TASK: Today's topic has been chosen by viral-potential scoring: {chosen['topic']} "
                         f"(headline: \"{chosen['headline']}\"). Write the reel on this topic. "
                         f"A possible hook to improve on: {chosen['hook_idea']}")
+        if chosen.get("angle"):
+            chosen_block += f"\nANGLE AND GUARDRAILS FOR THIS TOPIC (follow closely): {chosen['angle']}"
     else:
         chosen_block = "TASK: Pick the ONE issue from the headlines that gives the sharpest, safest reel for today and write it."
     prompt = f"""{bible}
@@ -213,31 +225,113 @@ WHAT MAKES IT SHAREABLE (weave these into the same continuous story; never bolt 
 - Emotion: the laugh comes first; let surprise, nostalgia (how it was in our time vs now), warmth or a small inspiring note show up only where it fits.
 - Usefulness: leave the viewer with one concrete takeaway they can use (a right, a money-saving point, what to do when it happens to them), said in Unni's voice as part of the story.
 - Curiosity: include one "most people don't know this" fact or "the real reason behind it", taken only from the headlines.
-- Conversation: end the story (just before the sign-off) on a line that makes people want to reply, like Unni wondering aloud "have you been through this too?" or "whose side are you on?". It must stay a natural rhetorical line, never an explicit "comment below", "like", "share" or "follow" (the fixed sign-off already has the only follow/subscribe line).
+- Conversation: end the story (just before the sign-off) on a line that makes people want to reply, like Unni wondering aloud "have you been through this too?" or "whose side are you on?". It must stay a natural rhetorical line, never an explicit "comment below", "like", "share" or "follow" (the fixed sign-off already has the only follow line).
+- Viewer question (every reel has exactly one): somewhere along the story, at the point where it fits most naturally (right after a moment everyone recognises, or as the closing line itself),
+  Unni turns to the viewer and asks about their own experience or opinion on this very topic, the way a friend would mid-conversation: "has this happened to you too?", "what would you have done?", "whose side are you on?".
+  Word it freshly for the topic. It must be a real question a viewer can answer from their own life, not a joke question with an obvious answer. It grows out of the line before it and the next line carries on from it, so the story never pauses for it.
+  Never pushy, and never mention commenting, replying, liking, sharing or following. If it comes mid-story, the closing question stays a wry rhetorical line, not a second appeal to the viewer.
 - Simplicity: everyday words, one clear message, short sentences.
+CLARITY (as important as the hook): a viewer who has never seen the news must understand the whole thing in one watch, with no outside context.
+Fill story_plan first, then make sure the narration says every part of it out loud, in this order:
+  1. the hook, which states the real situation (a striking but accurate fact), never a teaser that hides what happened or sounds like something else
+     (for example "she went to collect her FD and got 4 lakh" sounds like a windfall; say it was a court award after the bank refused to pay);
+  2. who it happened to and what actually happened, specifically: the problem, what they did about it, the outcome, with the key numbers;
+     say plainly WHO did, decided, ordered or paid each thing (a court ordered the compensation; the bank did not "give" it), and say what every number is
+     (her deposit, the compensation, a fine) so no number or claim can be misread;
+     quoting the real news instance is fine and helps clarity: name the place, the bank or institution, the court and the amounts as the headline reports them,
+     unless it is a sensitive case where identity should stay secret (victims, minors, sexual offences, health or private matters, or anyone the news keeps anonymous);
+  3. why it matters to the viewer;
+  4. the takeaway, said plainly enough to act on (what to do, where to go, what to ask for);
+  5. the closing question.
+Keep the real event and Unni's general commentary clearly apart. A general gripe ("banks always say 'system down'") must sound like Unni's opinion
+("നമുക്കൊക്കെ അറിയാം..."), never like a detail of this case, and must never replace a missing fact. The satire sits on top of the facts; it never stands in for them.
+For the takeaway you may use well-known, stable general facts (a consumer right, where to file a complaint), stated generally; everything about the event itself comes only from the headlines.
 Total spoken length 45 to 65 seconds (about 90 to 140 Malayalam words), before the sign-off.
 Write the way people in Kerala actually talk, not newspaper Malayalam.
 Before answering, read all the lines in order as one piece; if any line does not follow from the previous one, rewrite it.
+CLARITY CHECK: then read it once more, and the caption too, as a stranger who has not seen the news. If they could not say who it happened to, what happened,
+who did/decided/paid it, what each number means, why it matters and what to do about it, or if any line could be read as something else, rewrite it.
+LOGIC CHECK: the satire may contrast two facts only if they really connect (the same money, the same people, a real cause). Never make one fact "explain" an unrelated one (for example a big statewide total and a shortage of coins at a tea shop), and never state a claim that the headlines do not support, such as where "most" of some money goes. If a punchline needs such a stretch, write a different one.
 If the topic is a "Breaking stereotypes" story: tell it as an original, warm slice of life with our cast (a stereotype everyone
 assumes, and how the story quietly turns it upside down), funny first, the stereotype broken gently by the story itself, no lecture, no news claims needed.
 Only use facts stated in the headlines; keep claims general where details are unknown. In factual_claims, name the headline each claim comes from. Follow every guardrail. The sign-off ("{SIGN_OFF_ML}") is added automatically after your scenes."""
-    r = retry(lambda: client().models.generate_content(
-        model=TEXT_MODEL, contents=prompt,
-        config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=Reel, temperature=0.9)),
+    r = generate(prompt,
+        types.GenerateContentConfig(response_mime_type="application/json", response_schema=Reel, temperature=0.9),
         what="script")
     reel = r.parsed if isinstance(r.parsed, Reel) else Reel.model_validate_json(r.text)
     return reel
 
+def _override(today: str) -> dict | None:
+    """One-off topic Vishnu picked for a given date (data/topic_overrides.json); skips the ranker for that day only."""
+    p = DATA / "topic_overrides.json"
+    if not p.exists():
+        return None
+    return json.loads(p.read_text(encoding="utf-8")).get(today)
+
+BANK = DATA / "topic_bank.json"
+BANK_DAYS = 3     # a saved runner-up is only reused while its news is this fresh
+BANK_KEEP = 12
+
+def _bank() -> list:
+    return json.loads(BANK.read_text(encoding="utf-8")) if BANK.exists() else []
+
+def _save_bank(today: str, ranking: list, chosen: dict | None):
+    """Keep today's unused, scored runner-ups for days when ranking is unavailable (free: the ranking already returned them)."""
+    keep = [b for b in _bank() if b["saved"] >= (datetime.date.fromisoformat(today) - datetime.timedelta(days=BANK_DAYS)).isoformat()]
+    for c in ranking:
+        if chosen and c["topic"] == chosen["topic"]:
+            continue
+        if c.get("pillar") == "Breaking stereotypes" or c.get("freshness", 0) <= 2:
+            continue
+        keep.append({**c, "saved": today})
+    keep.sort(key=lambda c: c["viral_score"], reverse=True)
+    BANK.write_text(json.dumps(keep[:BANK_KEEP], ensure_ascii=False, indent=1), encoding="utf-8")
+
+def _from_bank(today: str) -> dict | None:
+    """Best saved runner-up that is recent and not close to anything already made."""
+    hist = _history()
+    cutoff = (datetime.date.fromisoformat(today) - datetime.timedelta(days=BANK_DAYS)).isoformat()
+    for c in sorted(_bank(), key=lambda c: c["viral_score"], reverse=True):
+        if c["saved"] < cutoff:
+            continue
+        sim, _ = T.closest_past(c["topic"] + " " + c["headline"], hist)
+        if sim < 0.5:
+            return c
+    return None
+
 def make_script(today: str) -> dict:
     notes, _ = research(today)
     ranking = []
-    try:
-        ranking = rank_topics(today, notes)
-    except Exception as e:
-        print("topic ranking failed, the writer will pick:", str(e)[:200])
-    chosen = ranking[0] if ranking else None
+    fallback = False
+    chosen = _override(today)
+    if chosen:
+        print("   Topic set by Vishnu for today:", chosen["topic"])
+        notes = f"- {chosen['headline']} (picked by the channel owner)\n" + notes
+        # no ranking table: review shows "ranking unavailable" and history leaves the score blank
+    else:
+        # never let the writer pick an unscored topic: if Gemini stays busy, wait and retry, then fail the build loudly
+        for attempt in range(1, 5):
+            try:
+                ranking = rank_topics(today, notes)
+                break
+            except Exception as e:
+                print(f"topic ranking failed (attempt {attempt}/4):", str(e)[:200])
+                if attempt == 4:
+                    chosen = _from_bank(today)
+                    if not chosen:
+                        raise RuntimeError("Topic ranking failed 4 times and no saved runner-up topic is fresh enough; not writing an unscored reel. Re-run the build later.") from e
+                    print("   Ranking unavailable; using the saved runner-up topic:", chosen["topic"])
+                    fallback = True
+                    notes = f"- {chosen['headline']} (saved runner-up from {chosen['saved']})\n" + notes
+                    break
+                time.sleep(300)
+        if not fallback:
+            chosen = ranking[0] if ranking else None
+            if ranking:
+                _save_bank(today, ranking, chosen)
     reel = write_script(today, notes, chosen).model_dump()
     reel["topic_ranking"] = ranking
+    reel["fallback_topic"] = fallback
     reel["scenes"].append({
         "speaker": "Unni", "line_ml": SIGN_OFF_ML, "line_en": SIGN_OFF_EN,
         "location": "verandah", "characters": [{"name": "Unni", "expression": "smile"}],

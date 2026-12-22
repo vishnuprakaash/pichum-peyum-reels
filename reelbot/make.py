@@ -1,5 +1,5 @@
 """Daily job: script -> voice (first) -> frames -> animated reel. Writes out/<date>/."""
-import json, os, sys, datetime, zoneinfo
+import copy, json, os, sys, datetime, zoneinfo
 from pathlib import Path
 from .config import DATA, TZ, WATERMARK
 from . import script_gen, tts, video, topics, cover, align
@@ -13,6 +13,22 @@ def caption_for(reel):
     tags = " ".join(tags)
     return (f"{reel['caption_ml']}\n{reel['caption_en']}\n\n"
             f"Satire, not news.\n\n{tags}")
+
+def animate(reel, timings, narration, captions, out, today):
+    """Split screen (scenes of what is being said above, characters below); full screen if that fails for any reason."""
+    args = (reel["scenes"], timings, narration, str(out / "reel.mp4"), str(out / "build"))
+    try:
+        from . import split
+        reel["split_scenes"] = split.plan(reel, captions, today)
+        for b in reel["split_scenes"]:
+            print(f"   {b['start']:5.1f}s {b['place']}: {b['idea']} {' '.join(i['what'] for i in b['items'])}")
+        mp4 = video.build(*args, date=today, captions=captions, top=split.Top(copy.deepcopy(reel["split_scenes"]), timings[-1][1], today))
+        reel["layout"] = "split"
+    except Exception as e:
+        print(f"::warning::Split screen failed, using the full-screen layout: {type(e).__name__}: {str(e)[:300]}")
+        reel["layout"] = "full"
+        mp4 = video.build(*args, date=today, captions=captions)
+    return mp4
 
 def main():
     today = os.getenv("REEL_DATE") or datetime.datetime.now(zoneinfo.ZoneInfo(TZ)).date().isoformat()
@@ -37,15 +53,16 @@ def main():
     reel["timings"] = [[round(a, 3), round(b, 3)] for a, b in timings]
     print("  ", align.summary(report))
     (out / "script.json").write_text(json.dumps(reel, ensure_ascii=False, indent=2), encoding="utf-8")
-    mp4 = video.build(reel["scenes"], timings, narration, str(out / "reel.mp4"), str(out / "build"), date=today,
-                      captions=captions)
+    mp4 = animate(reel, timings, narration, captions, out, today)
+    (out / "script.json").write_text(json.dumps(reel, ensure_ascii=False, indent=2), encoding="utf-8")
 
     if reel.get("cover"):
-        cover.build(reel["cover"], str(out / "cover.png"))
+        cover.build(reel["cover"], str(out / "cover.png"), today, reel["scenes"])
         print("   Cover drawn")
     caption = caption_for(reel)
     (out / "caption.txt").write_text(caption, encoding="utf-8")
-    hist = [e for e in topics.load() if e["date"] != today]   # a re-run replaces the day's entry
+    # a re-run replaces the day's unposted entry; a reel already posted that day stays in the log so its topic never repeats
+    hist = [e for e in topics.load() if not (e["date"] == today and not e.get("posted"))]
     rk = reel.get("topic_ranking") or []
     hist.append({"date": today, "topic": reel["topic"], "pillar": reel["pillar"],
                  "viral_score": rk[0]["viral_score"] if rk else None, "posted": False, "instagram": ""})

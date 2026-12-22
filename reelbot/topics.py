@@ -37,6 +37,6 @@ def closest_past(topic, hist):
 def mark_posted(date, link):
     hist = load()
     for e in hist:
-        if e["date"] == date:
+        if e["date"] == date and not e.get("posted"):   # a replacement reel never overwrites the earlier posted one
             e["posted"] = True; e["instagram"] = link; e.pop("note", None)
     save(hist)
