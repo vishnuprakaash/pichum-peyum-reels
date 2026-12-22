@@ -56,9 +56,6 @@ class Reel(BaseModel):
     caption_ml: str = Field(description="Instagram caption in simple Malayalam, three short parts separated by a blank line: (1) what happened, told so someone who never saw the news understands it (who, the problem, what they did, the outcome, who decided/ordered/paid it, and what each number is, e.g. 'court ordered the bank to pay', never 'bank gave'); (2) the takeaway: what the viewer can do if it happens to them; (3) the closing question from the story. No hashtags, no like/follow/share asks.")
     caption_en: str = Field(description="One or two plain English sentences: what happened and the takeaway.")
     hashtags: List[str] = Field(description="3 to 5 hashtags without spaces.")
-    yt_title: str = Field(description="YouTube Shorts title: a curiosity hook in Malayalam (a few English words allowed), max 80 characters, no hashtags, never misleading.")
-    yt_description: str = Field(description="YouTube description, different from the Instagram caption: 2 to 4 short lines in simple Malayalam with an English line, saying what the story is about, the one useful takeaway, and a curiosity angle. No like/follow/subscribe/share asks, no hashtags.")
-    yt_tags: List[str] = Field(description="8 to 15 YouTube search tags (no #): the topic in Malayalam and English, Kerala places or terms it touches, plus 'Malayalam comedy', 'Kerala satire', 'Pottum Podiyum'.")
     cover: Cover = Field(description="A click-bait Instagram cover image that matches this reel's hook (never misleading about the topic).")
 
 def _history():
@@ -217,7 +214,7 @@ WHAT MAKES IT SHAREABLE (weave these into the same continuous story; never bolt 
 - Emotion: the laugh comes first; let surprise, nostalgia (how it was in our time vs now), warmth or a small inspiring note show up only where it fits.
 - Usefulness: leave the viewer with one concrete takeaway they can use (a right, a money-saving point, what to do when it happens to them), said in Unni's voice as part of the story.
 - Curiosity: include one "most people don't know this" fact or "the real reason behind it", taken only from the headlines.
-- Conversation: end the story (just before the sign-off) on a line that makes people want to reply, like Unni wondering aloud "have you been through this too?" or "whose side are you on?". It must stay a natural rhetorical line, never an explicit "comment below", "like", "share" or "follow" (the fixed sign-off already has the only follow/subscribe line).
+- Conversation: end the story (just before the sign-off) on a line that makes people want to reply, like Unni wondering aloud "have you been through this too?" or "whose side are you on?". It must stay a natural rhetorical line, never an explicit "comment below", "like", "share" or "follow" (the fixed sign-off already has the only follow line).
 - Simplicity: everyday words, one clear message, short sentences.
 CLARITY (as important as the hook): a viewer who has never seen the news must understand the whole thing in one watch, with no outside context.
 Fill story_plan first, then make sure the narration says every part of it out loud, in this order:
