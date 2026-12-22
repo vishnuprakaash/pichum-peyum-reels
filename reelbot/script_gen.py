@@ -32,9 +32,9 @@ class Cover(BaseModel):
     line2: str = Field(description="Cover headline, part 2: max 3 words Malayalam, often ending in ? or !.")
     sticker: str = Field(description="The single biggest hook on the cover: a number/price (e.g. '₹75,000') or 1-2 shock words. Max 10 characters.")
     tag: str = Field(description="Short yellow punch line under the sticker, max 3 words Malayalam.")
-    character: Speaker = Field(description="Cast member whose face sells the cover, usually Unni.")
-    expression: Expression = Field(description="Exaggerated expression for the cover, usually shocked.")
-    location: Location
+    character: Speaker = Field(description="Cast member whose face sells the cover: whoever is at the centre of this story (the one affected, or the one causing the trouble). Not always Unni.")
+    expression: Expression = Field(description="The strong expression that fits this story best: shocked, annoyed, sad, excited or smile. Do not default to shocked.")
+    location: Location = Field(description="Where the story's key moment happens. Do not default to verandah.")
     prop: Literal["none", "phone_buffering", "phone_message", "money"] = Field(description="Optional prop drawn beside the character.")
 
 class StoryPlan(BaseModel):

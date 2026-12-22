@@ -78,7 +78,7 @@ def find_cover(d, tag):
         sc = json.load(open(f"{d}/script.json", encoding="utf-8"))
         if sc.get("cover"):
             from .cover import build
-            return build(sc["cover"], f"{d}/cover.png")
+            return build(sc["cover"], f"{d}/cover.png", tag, sc.get("scenes", ()))
     except Exception as e:
         print("No cover:", e)
     return None

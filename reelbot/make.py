@@ -41,7 +41,7 @@ def main():
                       captions=captions)
 
     if reel.get("cover"):
-        cover.build(reel["cover"], str(out / "cover.png"))
+        cover.build(reel["cover"], str(out / "cover.png"), today, reel["scenes"])
         print("   Cover drawn")
     caption = caption_for(reel)
     (out / "caption.txt").write_text(caption, encoding="utf-8")
