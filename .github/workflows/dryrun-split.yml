@@ -17,7 +17,7 @@ jobs:
       - env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           REEL_DATE: "2026-12-23"
-        run: python -m reelbot.make   # a brand new story; nothing is committed, released or posted
+        run: timeout -s INT 27m python -u -X faulthandler -m reelbot.make   # a brand new story; nothing is committed, released or posted
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: dry, path: out/, retention-days: 1}
