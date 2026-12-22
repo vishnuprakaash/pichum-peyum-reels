@@ -9,6 +9,7 @@ from .config import WATERMARK
 W, H, FPS = 1080, 1920, 30
 CW, CH = int(W * 1.15), int(H * 1.15)
 FADE = 0.35
+SPLIT_Y = 520   # where the characters' half starts in the full-screen picture
 SCARF = [(196, 52, 44), (232, 140, 40), (40, 130, 70), (40, 80, 170), (245, 245, 240)]
 
 def clean(text):
@@ -76,7 +77,7 @@ class SceneRender:
             img.paste(layer.crop(box), box[:2], layer.crop(box))
         return img
 
-def camera(img, motion, p):
+def camera(img, motion, p, half=False):
     e = 0.5 - 0.5 * math.cos(math.pi * min(max(p, 0), 1))
     if motion == "push_in":   z, fx, fy = 1 + 0.12 * e, 0.5, 0.42
     elif motion == "pull_out": z, fx, fy = 1.12 - 0.12 * e, 0.5, 0.42
@@ -86,6 +87,9 @@ def camera(img, motion, p):
     cw = CW / z; ch = CH / z
     # keep the crop inside the canvas and at least the output size
     x0 = (CW - cw) * fx; y0 = (CH - ch) * fy
+    if half:   # split screen: only the part with faces and shoulders, for the bottom half
+        y0 += ch * SPLIT_Y / H
+        return img.resize((W, H // 2), Image.BILINEAR, box=(x0, y0, x0 + cw, y0 + ch / 2))
     return img.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + cw, y0 + ch))
 
 # ---------- captions ----------
@@ -107,7 +111,7 @@ def _chunks(text, start, end, max_chars=26):
         out.append((t, t + d, c)); t += d
     return out
 
-def write_ass(scenes, timings, path, label, captions=None):
+def write_ass(scenes, timings, path, label, captions=None, split=False):
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -136,19 +140,21 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         for cs, ce, c in chunks:
             ev.append(f"Dialogue: 0,{_ass_time(cs)},{_ass_time(ce)},{style},,0,0,0,,{{\\fad(80,0)}}{c}")
         if sc.get("on_screen_text"):
+            place = f"\\an5\\pos({W // 2},{H // 2 - 30})\\fs66" if split else ""   # on the split line, clear of both halves
             ev.append(f"Dialogue: 1,{_ass_time(s + 0.15)},{_ass_time(e)},Sticker,,0,0,0,,"
-                      f"{{\\fad(120,0)\\t(0,180,\\fscx112\\fscy112)\\t(180,320,\\fscx100\\fscy100)\\frz-3}}{clean(sc['on_screen_text'])}")
+                      f"{{{place}\\fad(120,0)\\t(0,180,\\fscx112\\fscy112)\\t(180,320,\\fscx100\\fscy100)\\frz-3}}{clean(sc['on_screen_text'])}")
     with open(path, "w", encoding="utf-8") as f:
         f.write(head + "\n".join(ev) + "\n")
 
 # ---------- render ----------
-def build(scenes, timings, narration, out_mp4, work, date="", label="", captions=None):
+def build(scenes, timings, narration, out_mp4, work, date="", label="", captions=None, top=None):
+    """top: optional split.Top; it draws the upper half and the characters move to the lower half."""
     import os
     os.makedirs(work, exist_ok=True)
     total = timings[-1][1]
     renders = [SceneRender(sc, i, s, e, date) for i, (sc, (s, e)) in enumerate(zip(scenes, timings))]
     mouth = mouth_track(narration)
-    ass = f"{work}/captions.ass"; write_ass(scenes, timings, ass, label, captions)
+    ass = f"{work}/captions.ass"; write_ass(scenes, timings, ass, label, captions, split=top is not None)
     nframes = int(math.ceil(total * FPS))
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                            "-r", str(FPS), "-i", "-", "-i", narration, "-vf", f"ass={ass},format=yuv420p",
@@ -160,17 +166,23 @@ def build(scenes, timings, narration, out_mp4, work, date="", label="", captions
         r = renders[i]
         dur = max(r.end - r.start, 0.01)
         lvl = mouth[min(int(t * FPS), len(mouth) - 1)]
-        return camera(r.frame(t - r.start, lvl), scenes[i].get("motion", "still"), (t - r.start) / dur)
-    for f in range(nframes):
-        t = f / FPS
-        i = max(j for j, s in enumerate(starts) if s <= t + 1e-6)
-        img = render(i, t)
-        if i > 0 and t - starts[i] < FADE:
-            prev = render(i - 1, t)
-            img = Image.blend(prev, img, (t - starts[i]) / FADE)
-        ff.stdin.write(img.tobytes())
-        if f % (FPS * 10) == 0:
-            print(f"   rendered {t:.0f}s / {total:.0f}s")
+        return camera(r.frame(t - r.start, lvl), scenes[i].get("motion", "still"), (t - r.start) / dur, half=top is not None)
+    try:
+        for f in range(nframes):
+            t = f / FPS
+            i = max(j for j, s in enumerate(starts) if s <= t + 1e-6)
+            img = render(i, t)
+            if i > 0 and t - starts[i] < FADE:
+                prev = render(i - 1, t)
+                img = Image.blend(prev, img, (t - starts[i]) / FADE)
+            if top:
+                both = Image.new("RGB", (W, H)); both.paste(top.frame(t), (0, 0)); both.paste(img, (0, H // 2)); img = both
+            ff.stdin.write(img.tobytes())
+            if f % (FPS * 10) == 0:
+                print(f"   rendered {t:.0f}s / {total:.0f}s")
+    except BaseException:
+        ff.kill(); ff.wait()   # let go of the output file so another build can write it
+        raise
     ff.stdin.close()
     if ff.wait() != 0:
         raise RuntimeError("ffmpeg failed while encoding the reel")

@@ -1,0 +1,27 @@
+name: Split screen dry run (never publishes)
+on:
+  push:
+    branches: [claude/project-thread-suifb2]
+permissions:
+  contents: read
+jobs:
+  dry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core && fc-cache -f
+      - run: pip install -r requirements.txt
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          for D in 2026-12-21 2026-12-22; do
+            mkdir -p out/$D && gh release download reel-$D -p script.json -p narration.wav -D out/$D
+            time PYTHONPATH=. python .dryrun/run.py $D
+          done
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: dry, path: out/, retention-days: 1}
