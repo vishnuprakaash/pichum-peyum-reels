@@ -4,8 +4,8 @@ import json, datetime
 from typing import List, Literal
 from pydantic import BaseModel, Field
 from google.genai import types
-from .config import TEXT_MODEL, PROMPTS, DATA, SIGN_OFF_ML, SIGN_OFF_EN
-from .gemini import client, retry
+from .config import PROMPTS, DATA, SIGN_OFF_ML, SIGN_OFF_EN
+from .gemini import generate
 from . import topics as T
 from .config import ROOT
 
@@ -156,9 +156,8 @@ Viral reels here are ones people forward to the family WhatsApp group, tag a fri
 People share what makes them feel something (laugh, surprise, nostalgia, happiness, inspiration), what is useful (saves money,
 important info, teaches something), what starts a conversation, what reveals something most people don't know, and what is simple
 to get in one watch. Satire stays the base: a useful but humourless topic is not a Pottum Podiyum reel."""
-    r = retry(lambda: client().models.generate_content(
-        model=TEXT_MODEL, contents=prompt,
-        config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=TopicRanking, temperature=0.4)),
+    r = generate(prompt,
+        types.GenerateContentConfig(response_mime_type="application/json", response_schema=TopicRanking, temperature=0.4),
         what="topic ranking")
     rk = r.parsed if isinstance(r.parsed, TopicRanking) else TopicRanking.model_validate_json(r.text)
     cands = [c.model_dump() for c in rk.candidates]
@@ -245,9 +244,8 @@ LOGIC CHECK: the satire may contrast two facts only if they really connect (the 
 If the topic is a "Breaking stereotypes" story: tell it as an original, warm slice of life with our cast (a stereotype everyone
 assumes, and how the story quietly turns it upside down), funny first, the stereotype broken gently by the story itself, no lecture, no news claims needed.
 Only use facts stated in the headlines; keep claims general where details are unknown. In factual_claims, name the headline each claim comes from. Follow every guardrail. The sign-off ("{SIGN_OFF_ML}") is added automatically after your scenes."""
-    r = retry(lambda: client().models.generate_content(
-        model=TEXT_MODEL, contents=prompt,
-        config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=Reel, temperature=0.9)),
+    r = generate(prompt,
+        types.GenerateContentConfig(response_mime_type="application/json", response_schema=Reel, temperature=0.9),
         what="script")
     reel = r.parsed if isinstance(r.parsed, Reel) else Reel.model_validate_json(r.text)
     return reel
