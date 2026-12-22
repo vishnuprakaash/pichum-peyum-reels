@@ -40,6 +40,7 @@ These rules are permanent. The script writer and the topic scorer read this file
     - **Emotion:** humour first; surprise, nostalgia (old times vs now), happiness or inspiration only where it fits naturally.
     - **Usefulness:** one concrete takeaway (money-saving tip, important info, a right or a fix), told in Unni's voice as part of the story.
     - **Conversation starter:** the story ends just before the sign-off on a natural rhetorical line ("have you done this too?", "whose side are you on?", old times vs now). Never an explicit "comment", "like", "share" or "follow" ask inside the story (the sign-off's follow line is the only one).
+    - **Viewer question** (Vishnu, 2026-12-22): somewhere along every story, wherever it fits most naturally, Unni asks the viewer one real question about their own experience or opinion on the topic ("നിങ്ങൾക്കും ഇങ്ങനെ ഒരു അനുഭവം ഉണ്ടോ?" style, or "whose side are you on?"). It flows out of the story, is never forced, and never mentions commenting. It can be the closing line itself.
     - **Curiosity:** one "most people don't know this" fact or "the real reason behind it", taken from the news only.
     - **Simplicity:** everyday language, one clear message, attractive visuals, short and engaging.
 

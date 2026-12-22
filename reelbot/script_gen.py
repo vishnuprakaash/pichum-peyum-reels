@@ -44,6 +44,7 @@ class StoryPlan(BaseModel):
     why_it_matters: str = Field(description="Why an ordinary Malayali should care: how the same thing can happen to them.")
     takeaway: str = Field(description="The one concrete thing the viewer can do if it happens to them (a right, where to complain, what to ask for, a money-saving step).")
     closing_question: str = Field(description="The rhetorical question the story ends on, tied to this topic.")
+    viewer_question: str = Field(description="The one question in the story that Unni asks the viewer directly about their OWN experience or opinion on this topic, easy to answer from their own life (e.g. 'നിങ്ങൾക്കും ഇങ്ങനെ ഒരു അനുഭവം ഉണ്ടായിട്ടുണ്ടോ?' reworded for this topic). It is spoken word for word in one Unni scene, wherever it fits most naturally; it may be the same line as closing_question.")
 
 class Reel(BaseModel):
     topic: str
@@ -215,6 +216,10 @@ WHAT MAKES IT SHAREABLE (weave these into the same continuous story; never bolt 
 - Usefulness: leave the viewer with one concrete takeaway they can use (a right, a money-saving point, what to do when it happens to them), said in Unni's voice as part of the story.
 - Curiosity: include one "most people don't know this" fact or "the real reason behind it", taken only from the headlines.
 - Conversation: end the story (just before the sign-off) on a line that makes people want to reply, like Unni wondering aloud "have you been through this too?" or "whose side are you on?". It must stay a natural rhetorical line, never an explicit "comment below", "like", "share" or "follow" (the fixed sign-off already has the only follow line).
+- Viewer question (every reel has exactly one): somewhere along the story, at the point where it fits most naturally (right after a moment everyone recognises, or as the closing line itself),
+  Unni turns to the viewer and asks about their own experience or opinion on this very topic, the way a friend would mid-conversation: "has this happened to you too?", "what would you have done?", "whose side are you on?".
+  Word it freshly for the topic. It must be a real question a viewer can answer from their own life, not a joke question with an obvious answer. It grows out of the line before it and the next line carries on from it, so the story never pauses for it.
+  Never pushy, and never mention commenting, replying, liking, sharing or following. If it comes mid-story, the closing question stays a wry rhetorical line, not a second appeal to the viewer.
 - Simplicity: everyday words, one clear message, short sentences.
 CLARITY (as important as the hook): a viewer who has never seen the news must understand the whole thing in one watch, with no outside context.
 Fill story_plan first, then make sure the narration says every part of it out loud, in this order:
