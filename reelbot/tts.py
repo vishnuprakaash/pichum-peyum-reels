@@ -86,7 +86,7 @@ def speak(text, speaker):
         except Exception as e:
             last = e
             print(f"  TTS {m} via {meth.__name__} failed: {str(e)[:300]}")
-            if _not_found(e):
+            if _not_found(e) or "PerDay" in str(e):
                 continue
             raise
     raise RuntimeError(f"TTS failed on every model: {last}")

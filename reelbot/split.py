@@ -9,9 +9,8 @@ from google.genai import types
 from PIL import Image, ImageDraw, ImageFilter
 from pydantic import BaseModel, Field
 from . import puppets as P
-from .config import TEXT_MODEL
 from .cover import _text
-from .gemini import client, retry
+from .gemini import generate
 
 W, PH = 1080, 960            # one half of the 1080x1920 reel
 GROUND = 800                 # where vehicles, buildings and furniture stand
@@ -90,9 +89,8 @@ Return one entry for EVERY beat, in order.
 - Labels: only names and numbers that are in the story, spelled exactly the same. Never invent a price, a brand or a name. Prefer a number or one short word.
 - Stay kind and neutral: no religious symbols, no party symbols or flags, no blood, weapons or dead people.
 {note}"""
-    r = retry(lambda: client().models.generate_content(
-        model=TEXT_MODEL, contents=prompt,
-        config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=Plan, temperature=0.8)),
+    r = generate(prompt,
+        types.GenerateContentConfig(response_mime_type="application/json", response_schema=Plan, temperature=0.8),
         what="scene planning")
     return (r.parsed if isinstance(r.parsed, Plan) else Plan.model_validate_json(r.text)).model_dump()["beats"]
 
