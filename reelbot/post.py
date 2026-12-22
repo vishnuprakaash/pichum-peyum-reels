@@ -1,6 +1,6 @@
 """Posts every open, approved reel issue. Run by the 7:30 AM IST schedule or when an issue is labelled."""
-import datetime, json, os, subprocess, sys, zoneinfo, tempfile, glob
-from .instagram import post_reel, post_reel_from_url
+import datetime, json, os, subprocess, sys, time, zoneinfo, tempfile, glob
+from .instagram import post_reel, post_reel_from_url, remove_release_file, UploadRefused
 from . import topics, telegram
 
 def gh(*args):
@@ -26,25 +26,40 @@ def prepare_for_instagram(d):
     os.replace(f"{d}/wm.mp4", f"{d}/reel.mp4")
     print("Prepared for Instagram" + (" (watermark added)" if WATERMARK and not done else ""))
 
-def post_instagram(d, caption, thumb):
-    """1) Instagram fetches a temporary public copy (most reliable). 2) Direct upload. 3) Direct upload of a lighter encode."""
+def post_instagram(d, caption, thumb, tag):
+    """1) Instagram fetches the reel from a temporary link (most reliable). 2) Direct upload, full then lighter encode.
+    Every one of these keeps the cover; the plain reel without it is only the last resort."""
     src = f"{d}/reel_cover.mp4" if thumb else f"{d}/reel.mp4"
     try:
-        return post_reel_from_url(src, caption, thumb_offset=thumb)
+        return post_reel_from_url(src, caption, f"reel-{tag}", thumb_offset=thumb)
     except Exception as e:
-        print("Instagram URL route failed, falling back to direct upload:", e)
-    try:
-        if thumb:
-            return post_reel(src, caption, thumb_offset=thumb, fallback_path=f"{d}/reel.mp4")
-        return post_reel(src, caption)
-    except Exception as e:
-        # Instagram's upload server sometimes refuses ~65 s reels; a lighter encode gets a fresh try
-        print("Instagram refused; retrying with a lighter encode:", e)
-        return post_reel(lighter_copy(src), caption, thumb_offset=thumb)
+        print("Instagram link route failed, falling back to direct upload:", e)
+    finally:
+        if thumb:   # without a cover, src is the release's own reel.mp4
+            remove_release_file(src, f"reel-{tag}")
+    # Instagram's upload server refuses reels at random, so each try is a fresh one
+    tries = [(lambda: src, thumb), (lambda: lighter_copy(src), thumb), (lambda: lighter_copy(src), thumb)]
+    if thumb:
+        tries += [(lambda: f"{d}/reel.mp4", None), (lambda: lighter_copy(f"{d}/reel.mp4"), None)]
+    for i, (make, t) in enumerate(tries, 1):
+        path = make()
+        try:
+            result = post_reel(path, caption, thumb_offset=t)
+        except UploadRefused as e:
+            print(f"  direct upload {i} of {len(tries)} refused ({os.path.basename(path)}, thumb_offset={t}): {e}")
+            if i == len(tries):
+                raise
+            time.sleep(20)
+        else:
+            if thumb and not t:
+                print("WARNING: posted without the cover; Instagram refused every upload that had it")
+            return result
 
 def lighter_copy(src):
     """Same reel at a lower bitrate (smaller file) for a second Instagram attempt."""
     out = src.replace(".mp4", "_light.mp4")
+    if os.path.exists(out):
+        return out
     enc = [x if x != "20" else "26" for x in IG_ENC]   # crf 20 -> 26
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", src, *enc, "-maxrate", "4M", "-bufsize", "8M", out], check=True)
     print("Lighter copy:", os.path.getsize(out) // 1024, "KB")
@@ -125,7 +140,7 @@ def main():
         if yt_note and "failed" in yt_note:
             notes.append(yt_note)
         try:
-            media_id, link = post_instagram(d, caption, thumb)
+            media_id, link = post_instagram(d, caption, thumb, tag)
             notes.append(f"Posted to Instagram: {link}")
             topics.mark_posted(tag, link)
             print("Instagram:", link)
