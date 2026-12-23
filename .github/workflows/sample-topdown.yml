@@ -1,4 +1,4 @@
-name: Cartoon top-half sample (never publishes)
+name: Consistent cartoon sample (never publishes)
 on:
   push:
     branches: [claude/project-thread-suifb2]
