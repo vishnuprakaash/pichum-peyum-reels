@@ -36,6 +36,8 @@ jobs:
       - name: Draw it again (same story, voice, cover and caption)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: |
           gh release download "reel-$D" --dir "out/$D" --pattern script.json --pattern narration.wav
           python -m reelbot.rerender "out/$D"

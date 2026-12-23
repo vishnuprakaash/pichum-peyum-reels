@@ -16,7 +16,7 @@ These rules are permanent. The script writer and the topic scorer read this file
 ## Video
 8. **Watermark** "@pottum.podiyum" in the top-right corner of every reel.
 9. **No "AI-generated" label on the video.** Only Instagram's own AI flag is set on the post.
-    - **Split screen is off** (Vishnu, 2026-12-23: the drawn top half had no realistic significance). Reels are full screen until he approves a sample of a top half that shows the narration recognisably and realistically, at no cost.
+    - **Split screen** (look approved by Vishnu, 2026-12-23, from 2026-12-24): the top half shows a cartoon picture of what is being said, changing every few seconds; the characters are in the bottom half. The same person and the same place look the same in every picture, and clothes and places are present-day, Kerala unless the story happens elsewhere. Pictures come from Cloudflare's free daily allowance. If they cannot be made, the reel goes out full screen.
 
 ## Delivery
 10. Every reel posts to Instagram (@pottum.podiyum) at 7:30 AM IST (built at about 3:15 AM; if GitHub starts the build late, it posts as soon as it is ready), and Vishnu's private chat with the Telegram bot @pottumpodiyumbot gets the video, cover and caption as a preview as soon as the reel is built, then a message with the Instagram link once it posts. YouTube auto-posting was removed on 2026-12-21 (Vishnu: the YouTube channel was banned); the post run posts to Instagram and Telegram only.

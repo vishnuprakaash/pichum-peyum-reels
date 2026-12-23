@@ -148,7 +148,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 # ---------- render ----------
 def build(scenes, timings, narration, out_mp4, work, date="", label="", captions=None, top=None):
-    """top: optional split.Top; it draws the upper half and the characters move to the lower half."""
+    """top: optional cartoon.Top; it draws the upper half and the characters move to the lower half."""
     import os
     os.makedirs(work, exist_ok=True)
     total = timings[-1][1]

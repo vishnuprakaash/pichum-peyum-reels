@@ -1,18 +1,21 @@
-"""Cartoon-picture top half (sample only, not used in daily reels). Gemini writes one frame per spoken beat; Cloudflare
-Workers AI (free daily allowance) draws them with FLUX.2 klein, which takes reference pictures: each recurring person is
-drawn once as a portrait and each recurring place once as an empty view; those pictures are handed to every frame that
-uses them, so people and places stay the same. The setting is Kerala unless the story happens elsewhere."""
-import base64, io, json, os
+"""Split screen: a cartoon picture of what is being said in the top half, the characters below (look approved by Vishnu,
+2026-12-23). Gemini writes one frame per spoken beat; Cloudflare Workers AI (free daily allowance) draws them with
+FLUX.2 klein, which takes reference pictures: each person is drawn once as a portrait and each place once as an empty
+view, and those are handed to every frame that uses them, so people and places stay the same. The reel's own cast
+portraits are kept in assets/characters and reused every day. The setting is Kerala unless the story is elsewhere."""
+import base64, io, json, os, time
 from typing import List
 import requests
 from google.genai import types
 from PIL import Image
 from pydantic import BaseModel, Field
+from .config import ASSETS
 from .gemini import generate
-from .split import beats_of
 
 W, PH = 1080, 960
 MODEL = "@cf/black-forest-labs/flux-2-klein-4b"
+MIN_BEAT = 2.2                       # seconds a picture stays up, at least
+TIME_LIMIT = 12 * 60                 # drawing longer than this gives up, so the daily reel still goes out on time
 STYLE = ("Modern 2D cartoon illustration, clean bold outlines, flat cel shading, bright natural colours. ")
 NOW = ("Present day, 2026: current architecture, smartphones, modern vehicles and everyday clothes of {setting}. "
        "Nothing old-fashioned. No text, no speech bubbles, no logos, no watermark.")
@@ -27,6 +30,22 @@ CAST = {
     "Sasi": "a heavy-built 50-year-old Malayali tea shop owner, brown skin, short black hair, big black moustache, beige half-sleeve shirt, red towel on his shoulder",
     "Reshma": "a 28-year-old Malayali woman, medium-brown skin, black hair tied back, teal jacket over a white top, jeans",
 }
+
+def beats_of(captions):
+    """Group the timed caption chunks into beats of about 2 to 4 seconds that never cross a scene."""
+    out = []
+    for si, s, e, c in captions:
+        if out and out[-1]["scene"] == si and out[-1]["end"] - out[-1]["start"] < MIN_BEAT:
+            out[-1]["end"] = e; out[-1]["text"] += " " + c
+        else:
+            out.append({"scene": si, "start": s, "end": e, "text": c})
+    merged = []
+    for b in out:                      # a short leftover joins the beat before it
+        if merged and merged[-1]["scene"] == b["scene"] and b["end"] - b["start"] < 1.2:
+            merged[-1]["end"] = b["end"]; merged[-1]["text"] += " " + b["text"]
+        else:
+            merged.append(b)
+    return merged
 
 class Person(BaseModel):
     name: str = Field(description="Short id, e.g. 'milk seller'.")
@@ -51,6 +70,9 @@ class Shots(BaseModel):
 def plan(reel, captions):
     """(beats, looks, places, setting): beats carry 'who', 'place' and 'scene_text'; looks and places map names to descriptions."""
     beats = beats_of(captions)
+    last = len(reel["scenes"]) - 1
+    closing = [b for b in beats if b["scene"] == last] if last > 0 else []
+    beats = beats[:len(beats) - len(closing)]
     listing = "\n".join(f"{i}: \"{b['text']}\"  (meaning of the whole line: {reel['scenes'][b['scene']]['line_en']})" for i, b in enumerate(beats))
     prompt = f"""A Malayalam reel tells a true everyday story. The top half of the screen shows a cartoon picture of what is being said.
 
@@ -72,14 +94,21 @@ For EVERY beat describe one cartoon frame.
                  what="picture planning")
     got = r.parsed if isinstance(r.parsed, Shots) else Shots.model_validate_json(r.text)
     looks = {**{p.name: p.look for p in got.others}, **CAST}
-    shots = {s.i: s for s in got.shots}
-    for i, b in enumerate(beats):          # a missing beat fails loudly
-        b["who"] = [n for n in shots[i].who if n in looks][:3]
-        b["scene_text"] = shots[i].scene
-        b["place"] = shots[i].place
     places = {p.name: p.look for p in got.places}
+    shots = {s.i: s for s in got.shots}
+    if not places or sum(i in shots for i in range(len(beats))) < 0.8 * len(beats):
+        raise RuntimeError("picture plan is incomplete")
+    prev = next(shots[i] for i in range(len(beats)) if i in shots)
+    for i, b in enumerate(beats):          # an odd missed beat repeats its neighbour
+        prev = shot = shots.get(i, prev)
+        b["who"] = [n for n in shot.who if n in looks][:3]
+        b["scene_text"] = shot.scene
+        b["place"] = shot.place if shot.place in places else next(iter(places))
     used = {n for b in beats for n in b["who"]}
-    return beats, {n: looks[n] for n in used}, {b["place"]: places[b["place"]] for b in beats}, got.setting
+    for k, b in enumerate(closing):        # the sign-off replays the story, spread from start to end
+        src = beats[k * (len(beats) - 1) // max(len(closing) - 1, 1)]
+        b.update(who=src["who"], place=src["place"], scene_text=src["scene_text"], replay=beats.index(src))
+    return beats + closing, {n: looks[n] for n in used}, {b["place"]: places[b["place"]] for b in beats}, got.setting
 
 def _draw(prompt, refs=(), width=1024, height=912):
     url = f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID'].strip()}/ai/run/{MODEL}"
@@ -111,8 +140,54 @@ def picture(shot, portraits, looks, views, setting):
     return _draw(f"{STYLE}{shot['scene_text']}{place} {cast}{keep} {NOW.format(setting=setting)}",
                  [views[shot["place"]]] + [portraits[n] for n in who])
 
+def _again(fn, tries=3):
+    for k in range(tries):
+        try:
+            return fn()
+        except Exception as e:
+            print(f"   picture failed (try {k + 1}/{tries}): {str(e)[:200]}")
+            if k == tries - 1:
+                raise
+            time.sleep(10 * (k + 1))
+
+def build(reel, captions):
+    """Plan and draw the whole top half. Raises if it cannot be done well, and the reel then goes out full screen."""
+    began = time.time()
+    def in_time():
+        if time.time() - began > TIME_LIMIT:
+            raise RuntimeError("drawing the pictures took too long")
+    beats, looks, places, setting = plan(reel, captions)
+    portraits, views = {}, {}
+    for name, look in looks.items():
+        in_time()
+        saved = ASSETS / "characters" / f"{name}.jpg"
+        if name in CAST and saved.exists():
+            portraits[name] = Image.open(saved).convert("RGB")
+            continue
+        portraits[name] = _again(lambda: portrait(look))
+        if name in CAST:
+            saved.parent.mkdir(parents=True, exist_ok=True); portraits[name].save(saved, quality=92)
+    for name, look in places.items():
+        in_time(); views[name] = _again(lambda: view(look, setting))
+    pictures, missed = [], 0
+    for b in beats:
+        in_time()
+        if "replay" in b:
+            pictures.append(pictures[b["replay"]])
+            continue
+        print(f"   {b['start']:5.1f}s {b['place']} {b['who']}: {b['scene_text']}")
+        try:
+            pictures.append(_again(lambda: picture(b, portraits, looks, views, setting)))
+        except Exception:
+            missed += 1
+            if missed > 2:
+                raise
+            pictures.append(views[b["place"]])     # one stubborn frame shows just the place
+    reel["pictures"] = [{k: b[k] for k in ("start", "place", "who", "scene_text")} for b in beats]
+    return Top(beats, pictures)
+
 class Top:
-    """Same interface as split.Top: frame(t) gives the top half at time t."""
+    """frame(t) gives the top half at time t."""
     def __init__(self, beats, pictures):
         self.beats = beats
         self.pics = [p.resize((W, PH), Image.LANCZOS) for p in pictures]

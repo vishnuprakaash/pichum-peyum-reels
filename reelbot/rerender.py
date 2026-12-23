@@ -8,7 +8,7 @@ def main(out):
     path = out / "script.json"
     reel = json.loads(path.read_text(encoding="utf-8"))
     narration, timings = str(out / "narration.wav"), reel["timings"]
-    reel.pop("split_scenes", None)
+    reel.pop("split_scenes", None); reel.pop("pictures", None)
     captions = make.sync_captions(reel, narration, timings)
     print("Done:", make.animate(reel, timings, narration, captions, out, reel["date"]), reel["layout"])
     path.write_text(json.dumps(reel, ensure_ascii=False, indent=2), encoding="utf-8")

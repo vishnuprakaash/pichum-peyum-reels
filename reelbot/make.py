@@ -1,8 +1,8 @@
 """Daily job: script -> voice (first) -> frames -> animated reel. Writes out/<date>/."""
-import copy, json, os, sys, datetime, zoneinfo
+import json, os, sys, datetime, zoneinfo
 from pathlib import Path
 from .config import DATA, TZ, WATERMARK
-from . import script_gen, tts, video, topics, cover, align
+from . import script_gen, tts, video, topics, cover, align, cartoon
 
 def caption_for(reel):
     seen, tags = set(), []
@@ -23,17 +23,10 @@ def sync_captions(reel, narration, timings):
     return captions
 
 def animate(reel, timings, narration, captions, out, today):
-    """Split screen (scenes of what is being said above, characters below); full screen if that fails for any reason."""
+    """Split screen (cartoon of what is being said above, characters below); full screen if that fails for any reason."""
     args = (reel["scenes"], timings, narration, str(out / "reel.mp4"), str(out / "build"))
-    if os.getenv("SPLIT_SCREEN") != "on":   # off until Vishnu approves a sample of a realistic top half (2026-12-23)
-        reel["layout"] = "full"
-        return video.build(*args, date=today, captions=captions)
     try:
-        from . import split
-        reel["split_scenes"] = split.plan(reel, captions, today)
-        for b in reel["split_scenes"]:
-            print(f"   {b['start']:5.1f}s {b['place']}: {b['idea']} {' '.join(i['what'] for i in b['items'])}")
-        mp4 = video.build(*args, date=today, captions=captions, top=split.Top(copy.deepcopy(reel["split_scenes"]), timings[-1][1], today))
+        mp4 = video.build(*args, date=today, captions=captions, top=cartoon.build(reel, captions))
         reel["layout"] = "split"
     except Exception as e:
         print(f"::warning::Split screen failed, using the full-screen layout: {type(e).__name__}: {str(e)[:300]}")
