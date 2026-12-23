@@ -4,7 +4,7 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
-| 2026-12-23 | Devaswom Minister's remark on Sabarimala crowd and HC halting spot booking | Other live issue |  | no |  |
+| 2026-12-23 | Devaswom Minister's remark on Sabarimala crowd and HC halting spot booking | Other live issue |  | [yes](https://www.instagram.com/reel/DhRglEphvQ6/) |  |
 | 2026-12-22 | Fake biodegradable carry bags sold in Kerala shops while real eco-friendly makers struggle | Kitchen economy | 8.25 | [yes](https://www.instagram.com/reel/DhO8TlLIXBw/) |  |
 | 2026-12-21 | Dynamic pricing pushes up Christmas-New Year travel fares to Kerala to absurd levels | Roads and commute | 8.75 | [yes](https://www.instagram.com/reel/DhMa81GBvXj/) |  |
 | 2026-12-20 | KSEB hiring social media influencers to boost PR and fight criticism | Other live issue | 8.7 | [yes](https://www.instagram.com/reel/DhJyLHAQIb4/) |  |
