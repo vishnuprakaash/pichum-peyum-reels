@@ -17,6 +17,9 @@ def caption_for(reel):
 def animate(reel, timings, narration, captions, out, today):
     """Split screen (scenes of what is being said above, characters below); full screen if that fails for any reason."""
     args = (reel["scenes"], timings, narration, str(out / "reel.mp4"), str(out / "build"))
+    if os.getenv("SPLIT_SCREEN") != "on":   # off until Vishnu approves a sample of a realistic top half (2026-12-23)
+        reel["layout"] = "full"
+        return video.build(*args, date=today, captions=captions)
     try:
         from . import split
         reel["split_scenes"] = split.plan(reel, captions, today)
