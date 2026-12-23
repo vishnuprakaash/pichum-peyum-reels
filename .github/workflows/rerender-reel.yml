@@ -1,0 +1,48 @@
+name: Redraw a built reel (never posts)
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Date of the built, unposted reel to draw again (YYYY-MM-DD)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: make-reel
+  cancel-in-progress: false
+
+jobs:
+  rerender:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      D: ${{ github.event.inputs.date }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install ffmpeg and Malayalam fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core
+          fc-cache -f
+      - run: pip install -r requirements.txt
+      - name: Draw it again (same story, voice, cover and caption)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          gh release download "reel-$D" --dir "out/$D" --pattern script.json --pattern narration.wav
+          python -m reelbot.rerender "out/$D"
+          gh release upload "reel-$D" "out/$D/reel.mp4" "out/$D/script.json" --clobber
+      - name: Send the new version to Telegram
+        continue-on-error: true
+        env:
+          TG_BOT_KEY: ${{ secrets.TG_BOT_KEY }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: REEL_TAG="$D" python -m reelbot.telegram

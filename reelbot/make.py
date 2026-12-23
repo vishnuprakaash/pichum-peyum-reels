@@ -14,6 +14,14 @@ def caption_for(reel):
     return (f"{reel['caption_ml']}\n{reel['caption_en']}\n\n"
             f"Satire, not news.\n\n{tags}")
 
+def sync_captions(reel, narration, timings):
+    print("   Sync check: matching captions to the voice")
+    plan = [(i, cs, ce, c) for i, (sc, (s, e)) in enumerate(zip(reel["scenes"], timings))
+            for cs, ce, c in video._chunks(sc["line_ml"], s, e)]
+    captions, reel["sync_check"] = align.sync(narration, plan)
+    print("  ", align.summary(reel["sync_check"]))
+    return captions
+
 def animate(reel, timings, narration, captions, out, today):
     """Split screen (scenes of what is being said above, characters below); full screen if that fails for any reason."""
     args = (reel["scenes"], timings, narration, str(out / "reel.mp4"), str(out / "build"))
@@ -48,13 +56,8 @@ def main():
     narration, timings = tts.narrate(reel["scenes"], str(out))
 
     print("3/3 Animate (code-drawn characters, lip sync from the voice)")
-    print("   Sync check: matching captions to the voice")
-    plan = [(i, cs, ce, c) for i, (sc, (s, e)) in enumerate(zip(reel["scenes"], timings))
-            for cs, ce, c in video._chunks(sc["line_ml"], s, e)]
-    captions, report = align.sync(narration, plan)
-    reel["sync_check"] = report
+    captions = sync_captions(reel, narration, timings)
     reel["timings"] = [[round(a, 3), round(b, 3)] for a, b in timings]
-    print("  ", align.summary(report))
     (out / "script.json").write_text(json.dumps(reel, ensure_ascii=False, indent=2), encoding="utf-8")
     mp4 = animate(reel, timings, narration, captions, out, today)
     (out / "script.json").write_text(json.dumps(reel, ensure_ascii=False, indent=2), encoding="utf-8")
