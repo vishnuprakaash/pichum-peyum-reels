@@ -1,4 +1,4 @@
-"""Realistic top half (sample only, not used in daily reels): Gemini writes one photo description per spoken beat,
+"""Cartoon-picture top half (sample only, not used in daily reels): Gemini writes one photo description per spoken beat,
 Cloudflare Workers AI (free daily allowance) turns each into a picture, and each picture moves gently while it is up."""
 import base64, io, json, math, os
 from typing import List
@@ -11,12 +11,12 @@ from .split import beats_of
 
 W, PH = 1080, 960
 MODEL = "@cf/black-forest-labs/flux-1-schnell"
-STYLE = (" Candid documentary photograph taken in Kerala, India, natural light, true-to-life colours, sharp focus, "
-         "ordinary people, no text, no captions, no logos, no watermark.")
+STYLE = (" Colourful 2D cartoon illustration, clean bold outlines, flat cel shading, expressive faces and gestures, "
+         "warm Kerala setting and clothes, one consistent comic style, no text, no speech bubbles, no logos, no watermark.")
 
 class Shot(BaseModel):
     i: int = Field(description="Beat number as given.")
-    prompt: str = Field(description="English description of one photograph showing exactly what is being said in this beat.")
+    prompt: str = Field(description="English description of one cartoon frame showing exactly what is being said in this beat.")
 
 class Shots(BaseModel):
     shots: List[Shot]
@@ -24,14 +24,14 @@ class Shots(BaseModel):
 def plan(reel, captions):
     beats = beats_of(captions)
     listing = "\n".join(f"{i}: \"{b['text']}\"  (meaning of the whole line: {reel['scenes'][b['scene']]['line_en']})" for i, b in enumerate(beats))
-    prompt = f"""A Malayalam reel tells a true everyday story. The top half of the screen shows a realistic photograph of what is being said.
+    prompt = f"""A Malayalam reel tells a true everyday story. The top half of the screen shows a cartoon picture of what is being said.
 
 STORY: {json.dumps(reel.get('story_plan'), ensure_ascii=False)}
 
 BEATS:
 {listing}
 
-For EVERY beat write one photograph description of 25 to 50 words.
+For EVERY beat write one cartoon frame description of 25 to 50 words. Describe only the content, not the art style.
 - A viewer with the sound off must recognise what is happening: name the concrete people, the action, the objects and the real kind of place in Kerala.
 - Show the literal thing being said, never a symbol or metaphor.
 - Each description stands alone: repeat the look of a recurring person or place (age, clothes, colours) word for word so they stay the same.
