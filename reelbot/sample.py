@@ -19,7 +19,13 @@ def main():
     print("Topic:", reel["topic"])
     narration, timings = tts.narrate(scenes, str(out))
     captions = sync_captions(reel, narration, timings)
-    beats, looks = realpics.plan(reel, captions)
+    beats, looks, places, setting = realpics.plan(reel, captions)
+    print("  setting:", setting)
+    views = {}
+    for n, look in places.items():
+        print(f"  place {n}: {look}")
+        views[n] = realpics.view(look, setting)
+        views[n].save(out / f"place_{len(views)}.jpg")
     portraits = {}
     for n, look in looks.items():
         print(f"  person {n}: {look}")
@@ -27,12 +33,12 @@ def main():
         portraits[n].save(out / f"person_{len(portraits)}.jpg")
     pictures = []
     for k, b in enumerate(beats):
-        print(f"  {b['start']:5.1f}s {b['text']}\n         {b['who']} {b['scene_text']}")
-        pictures.append(realpics.picture(b, portraits, looks))
+        print(f"  {b['start']:5.1f}s {b['text']}\n         {b['place']} {b['who']} {b['scene_text']}")
+        pictures.append(realpics.picture(b, portraits, looks, views, setting))
         pictures[-1].save(out / f"pic_{k:02d}.jpg")
     mp4 = video.build(scenes, timings, narration, str(out / "sample.mp4"), str(out / "build"), date=date,
                       captions=captions, top=realpics.Top(beats, pictures))
-    msg = telegram.send_reel(mp4, f"SAMPLE ONLY, not posted. Cartoon pictures, same characters throughout, in the top half. New story: {reel['topic']}")
+    msg = telegram.send_reel(mp4, f"SAMPLE ONLY, not posted. Cartoon pictures in the top half, same characters and places throughout. New story: {reel['topic']}")
     print("Sent to Telegram, message", msg)
 
 if __name__ == "__main__":

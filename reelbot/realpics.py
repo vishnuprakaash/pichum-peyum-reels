@@ -1,6 +1,7 @@
 """Cartoon-picture top half (sample only, not used in daily reels). Gemini writes one frame per spoken beat; Cloudflare
 Workers AI (free daily allowance) draws them with FLUX.2 klein, which takes reference pictures: each recurring person is
-drawn once as a portrait, and that portrait is handed to every frame they appear in, so they stay the same person."""
+drawn once as a portrait and each recurring place once as an empty view; those pictures are handed to every frame that
+uses them, so people and places stay the same. The setting is Kerala unless the story happens elsewhere."""
 import base64, io, json, os
 from typing import List
 import requests
@@ -13,9 +14,8 @@ from .split import beats_of
 W, PH = 1080, 960
 MODEL = "@cf/black-forest-labs/flux-2-klein-4b"
 STYLE = ("Modern 2D cartoon illustration, clean bold outlines, flat cel shading, bright natural colours. ")
-NOW = ("The setting is present-day urban and small-town Kerala, India, in 2026: modern painted concrete houses, tiled floors, "
-       "steel and glass shop fronts, smartphones, two-wheelers and cars, current everyday clothes. Nothing old-fashioned. "
-       "No text, no speech bubbles, no logos, no watermark.")
+NOW = ("Present day, 2026: current architecture, smartphones, modern vehicles and everyday clothes of {setting}. "
+       "Nothing old-fashioned. No text, no speech bubbles, no logos, no watermark.")
 
 # The reel's own cast, described to match the characters drawn in the bottom half, in clothes people wear today.
 CAST = {
@@ -32,17 +32,24 @@ class Person(BaseModel):
     name: str = Field(description="Short id, e.g. 'milk seller'.")
     look: str = Field(description="Age, build, skin, hair, face and present-day clothes with colours, 20 to 35 words.")
 
+class Place(BaseModel):
+    name: str = Field(description="Short id, e.g. 'tea shop'.")
+    look: str = Field(description="What the place looks like: layout, wall and floor colours, main furniture and objects, time of day. 25 to 45 words. No people.")
+
 class Shot(BaseModel):
     i: int = Field(description="Beat number as given.")
     who: List[str] = Field(description="Names of the people visible, at most 3, the main one first. Empty if nobody.")
-    scene: str = Field(description="The action, objects and place, 20 to 45 words, referring to people by name and never describing their looks.")
+    place: str = Field(description="Name of the place from `places` where this frame happens.")
+    scene: str = Field(description="The action and objects, 20 to 45 words, referring to people by name; do not describe their looks or re-describe the place.")
 
 class Shots(BaseModel):
+    setting: str = Field(description="Where the story happens, e.g. 'Kerala, India' (the default) or the other city or country the story is really set in.")
+    places: List[Place] = Field(description="The places used, 1 to 4. Reuse a place whenever the action is in the same spot.")
     others: List[Person] = Field(description="People who appear in the frames and are not in the cast list. At most 2.")
     shots: List[Shot]
 
 def plan(reel, captions):
-    """(beats, looks): beats carry 'who' and 'scene'; looks maps every person used to their description."""
+    """(beats, looks, places, setting): beats carry 'who', 'place' and 'scene_text'; looks and places map names to descriptions."""
     beats = beats_of(captions)
     listing = "\n".join(f"{i}: \"{b['text']}\"  (meaning of the whole line: {reel['scenes'][b['scene']]['line_en']})" for i, b in enumerate(beats))
     prompt = f"""A Malayalam reel tells a true everyday story. The top half of the screen shows a cartoon picture of what is being said.
@@ -55,8 +62,9 @@ BEATS:
 {listing}
 
 For EVERY beat describe one cartoon frame.
-- A viewer with the sound off must recognise what is happening: concrete people, action, objects and a real kind of place in present-day Kerala.
-- Show the literal thing being said, never a symbol or metaphor. Keep the same place across beats that happen in the same moment.
+- A viewer with the sound off must recognise what is happening: concrete people, action, objects and a real kind of place.
+- Set it in present-day Kerala unless the story clearly happens elsewhere; then the people, clothes and places match that setting.
+- Show the literal thing being said, never a symbol or metaphor. Use as few places as the story needs and reuse them.
 - Use cast members where the story is about them; add at most 2 other people in `others`.
 - Never a real identifiable person, politician, party, brand or deity. No children in danger, no blood, no weapons.
 - Avoid anything that needs readable writing."""
@@ -68,8 +76,10 @@ For EVERY beat describe one cartoon frame.
     for i, b in enumerate(beats):          # a missing beat fails loudly
         b["who"] = [n for n in shots[i].who if n in looks][:3]
         b["scene_text"] = shots[i].scene
+        b["place"] = shots[i].place
+    places = {p.name: p.look for p in got.places}
     used = {n for b in beats for n in b["who"]}
-    return beats, {n: looks[n] for n in used}
+    return beats, {n: looks[n] for n in used}, {b["place"]: places[b["place"]] for b in beats}, got.setting
 
 def _draw(prompt, refs=(), width=1024, height=912):
     url = f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID'].strip()}/ai/run/{MODEL}"
@@ -88,12 +98,18 @@ def portrait(look):
     return _draw(f"{STYLE}Character reference: {look}. One person only, facing the viewer, head to knees, plain light background, "
                  "friendly neutral expression. No text.", width=768, height=1024)
 
-def picture(shot, portraits, looks):
+def view(look, setting):
+    return _draw(f"{STYLE}Background reference: {look} In {setting}. Empty, no people, eye-level wide view. " + NOW.format(setting=setting))
+
+def picture(shot, portraits, looks, views, setting):
     who = shot["who"]
-    cast = " ".join(f"{n} is the person in image {k}: {looks[n]}." for k, n in enumerate(who))
+    cast = " ".join(f"{n} is the person in image {k}: {looks[n]}." for k, n in enumerate(who, 1))
     keep = (" Draw each of them with exactly the same face, hairstyle, body and clothes as in their reference image, "
             "in a new pose inside this scene. Do not add other main people.") if who else ""
-    return _draw(f"{STYLE}{shot['scene_text']} {cast}{keep} {NOW}", [portraits[n] for n in who])
+    place = (" The place is the one in image 0: keep its walls, floor, furniture, objects and colours the same, "
+             "only the camera may move closer.")
+    return _draw(f"{STYLE}{shot['scene_text']}{place} {cast}{keep} {NOW.format(setting=setting)}",
+                 [views[shot["place"]]] + [portraits[n] for n in who])
 
 class Top:
     """Same interface as split.Top: frame(t) gives the top half at time t."""
