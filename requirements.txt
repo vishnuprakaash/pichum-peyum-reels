@@ -3,4 +3,3 @@ numpy
 soundfile
 pillow
 requests
-resvg-py==0.5.0
