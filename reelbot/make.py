@@ -25,6 +25,9 @@ def sync_captions(reel, narration, timings):
 def animate(reel, timings, narration, captions, out, today):
     """Split screen (cartoon of what is being said above, characters below); full screen if that fails for any reason."""
     args = (reel["scenes"], timings, narration, str(out / "reel.mp4"), str(out / "build"))
+    if os.getenv("SPLIT_SCREEN") != "on":   # off since 2026-12-25 (illogical pictures) until Vishnu approves a fixed sample
+        reel["layout"] = "full"
+        return video.build(*args, date=today, captions=captions)
     try:
         mp4 = video.build(*args, date=today, captions=captions, top=cartoon.build(reel, captions))
         reel["layout"] = "split"
