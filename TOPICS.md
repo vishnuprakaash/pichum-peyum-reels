@@ -4,6 +4,7 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
+| 2026-12-26 | Statewide flash strike by RTO employees paralyzing driving tests and vehicle services across Kerala | Roads and commute | 8.05 | no |  |
 | 2026-12-25 | Kerala revising auto and taxi fares from January 1 | Roads and commute | 8.9 | [yes](https://www.instagram.com/reel/DhWqM1Uh7OE/) |  |
 | 2026-12-24 | Online RTI access expanded to village panchayats in Kerala | Other live issue | 8.45 | [yes](https://www.instagram.com/reel/DhUFU_yBFHk/) |  |
 | 2026-12-23 | Devaswom Minister's remark on Sabarimala crowd and HC halting spot booking | Other live issue |  | [yes](https://www.instagram.com/reel/DhRglEphvQ6/) |  |
