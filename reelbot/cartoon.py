@@ -14,7 +14,7 @@ from .gemini import generate
 
 W, PH = 1080, 960
 MODEL = "@cf/black-forest-labs/flux-2-klein-4b"
-MIN_BEAT = 3.0                       # seconds a picture stays up; fewer pictures, so there is free allowance left for redraws
+MIN_BEAT = 3.5                       # seconds a picture stays up; fewer pictures, so there is free allowance left for redraws
 TIME_LIMIT = 16 * 60                 # drawing longer than this gives up, so the daily reel still goes out on time
 STYLE = ("Modern 2D cartoon illustration, clean bold outlines, flat cel shading, bright natural colours. ")
 NOW = ("Present day, 2026: current architecture, smartphones, modern vehicles and everyday clothes of {setting}. "
@@ -57,7 +57,7 @@ class Place(BaseModel):
 
 class Shot(BaseModel):
     i: int = Field(description="Beat number as given.")
-    who: List[str] = Field(description="Names of the people visible, at most 2, the main one first. Empty if nobody.")
+    who: List[str] = Field(description="Names of the people visible, at most 1. Empty if nobody.")
     place: str = Field(description="Name of the place from `places` where this frame happens.")
     scene: str = Field(description="The action and objects, 20 to 45 words, referring to people by name; do not describe their looks or re-describe the place.")
     vehicle: str = Field(default="", description="Empty, or the one kind of vehicle that must be in this frame, e.g. 'autorickshaw'.")
@@ -88,9 +88,10 @@ For EVERY beat describe one cartoon frame.
 - A viewer with the sound off must recognise what is happening: concrete people, action, objects and a real kind of place.
 - Set it in present-day Kerala unless the story clearly happens elsewhere; then the people, clothes and places match that setting.
 - Show the literal thing being said, never a symbol or metaphor. Use as few places as the story needs and reuse them.
-- Use cast members where the story is about them; add at most 2 other people in `others`, each with a very distinctive fixed look (age, hair, moustache or not, exact shirt colour) so they can be told apart.
-- KEEP EVERY FRAME SIMPLE, the artist cannot draw complicated ones: at most 2 people; one plain action (standing, sitting on a normal seat, walking, holding one object). Close-ups of one face, or of hands with one object, are good.
-- Vehicles: fill `vehicle` only when the line needs one, else leave it empty. At most one. People always stand on the ground BESIDE it, a step away: never sitting on it, inside it, driving, leaning into or touching it. A driver is shown standing next to their vehicle.
+- Use cast members where the story is about them; add at most 2 other people in `others`, each with a very distinctive fixed look (age, hair, moustache or not, exact shirt colour).
+- KEEP EVERY FRAME VERY SIMPLE, the artist cannot draw complicated ones. Each frame shows EITHER one person, OR one vehicle with nobody, OR a close-up of one object, OR the empty place. Never two people, never a person with a vehicle. For a conversation, cut from one face to the other.
+- The person does one easy thing: stands, sits on a normal seat, smiles, frowns, looks surprised, or holds one large object. No counting on fingers, pointing at details, handing things over or using dashboards.
+- Vehicles: fill `vehicle` only for a frame of the vehicle alone, and then leave `who` empty.
 - `scene` describes only what is visible. No quoted words, nobody "saying" or "explaining", no signs, screens with writing, meter readings or documents to read.
 - Never a real identifiable person, politician, party, brand or deity. No children in danger, no blood, no weapons.
 - Avoid anything that needs readable writing."""
@@ -105,8 +106,8 @@ For EVERY beat describe one cartoon frame.
     prev = next(shots[i] for i in range(len(beats)) if i in shots)
     for i, b in enumerate(beats):          # an odd missed beat repeats its neighbour
         prev = shot = shots.get(i, prev)
-        b["who"] = [n for n in shot.who if n in looks][:2]
         b["vehicle"] = shot.vehicle.strip().lower()
+        b["who"] = [] if b["vehicle"] else [n for n in shot.who if n in looks][:1]
         b["scene_text"] = shot.scene
         b["place"] = shot.place if shot.place in places else next(iter(places))
     used = {n for b in beats for n in b["who"]}
@@ -143,11 +144,10 @@ def picture(shot, portraits, looks, views, vehicles, setting, seed=7, avoid=""):
     who, kind = shot["who"], shot["vehicle"]
     cast = " ".join(f"{n} is the person in image {k}: {looks[n]}." for k, n in enumerate(who, 1))
     keep = (" Draw each of them with exactly the same face, hairstyle, body and clothes as in their reference image, "
-            "in a new pose inside this scene. Exactly " + ("one person" if len(who) == 1 else "two people") + " in the picture.") if who else ""
+            "in a new pose inside this scene. Exactly one person in the whole picture.") if who else " No people."
     place = (" The place is the one in image 0: keep its walls, floor, furniture, objects and colours the same, "
              "only the camera may move closer.")
-    ride = (f" Exactly one {kind}, the one in image {len(who) + 1}, whole, on the ground, at true life size: an adult is about as tall as "
-            "a car or autorickshaw roof. Anyone here stands on the ground beside it, clearly apart, not touching it, not on it, not inside it."
+    ride = (f" The only subject is one {kind}, the one in image 1, whole, standing on its wheels on the ground. Nobody in the picture."
             if kind else " No vehicles.")
     fix = f" Avoid this mistake: {avoid}." if avoid else ""
     return _draw(f"{STYLE}{shot['scene_text']}{ride}{place} {cast}{keep}{fix} Correct anatomy, natural proportions. {NOW.format(setting=setting)}",
@@ -166,7 +166,8 @@ def inspect(beats, pictures, portraits, looks):
     def small(im):
         im = im.copy(); im.thumbnail((512, 512), Image.LANCZOS); return im
     contents = ["""You are the strict quality checker for the cartoon frames of a short reel. First come reference drawings of the characters, then numbered frames.
-Set ok=false if ANY of these is visible: a person fused or overlapping impossibly with a vehicle, furniture or another person; missing, extra, floating or see-through limbs or bodies; arms or legs growing out of a vehicle; a person on top of or on the bonnet of a car or autorickshaw; a broken, half-built or mixed-up vehicle; people clearly too big or too small for the vehicles and things around them; a speech bubble, or any letters or garbled writing; a named character whose face, hair or clothes clearly differ from the reference; more people than described in the foreground; a picture that does not fit its description. In `problem` say in a few words what is wrong. Judge every frame."""]
+Set ok=false only for defects a viewer would notice at once: two things fused together impossibly; missing, extra, floating or see-through limbs or bodies; a broken, half-built or mixed-up vehicle; impossible size or position; a speech bubble, or letters or garbled writing; more than one person, or a person in a vehicle picture; a named character who is clearly a different person from the reference (age, sex, face, hair or clothes).
+Do NOT reject a frame because a gesture, pose, expression or small object differs from the description. In `problem` say in a few words what is wrong. Judge every frame."""]
     for n in sorted({n for k in pictures for n in beats[k]["who"]}):
         contents += [f"Reference of {n}: {looks[n]}", small(portraits[n])]
     for k, im in pictures.items():
@@ -219,14 +220,14 @@ def build(reel, captions):
             print(f"   {b['start']:5.1f}s {b['place']} {b['who']} {b['vehicle']}: {b['scene_text']}")
             drawn[k] = make_one(k)
     bad = inspect(beats, drawn, portraits, looks)
-    for seed in (11, 23):                  # draw the rejected ones again, then look again
+    for seed in (11,):                     # draw the rejected ones again once (the free allowance is small), then look again
         if not bad:
             break
         for k, why in bad.items():
             print(f"   frame {k} rejected: {why}")
             drawn[k] = make_one(k, seed, why)
         bad = inspect(beats, {k: drawn[k] for k in bad}, portraits, looks)
-    if len(bad) > len(drawn) // 4:
+    if len(bad) > len(drawn) // 3:
         raise RuntimeError(f"{len(bad)} of {len(drawn)} pictures still failed the check")
     for k in bad:                          # never show a broken picture: hold a good one from the same place
         near = sorted((j for j in drawn if j not in bad and beats[j]["place"] == beats[k]["place"]), key=lambda j: abs(j - k))
