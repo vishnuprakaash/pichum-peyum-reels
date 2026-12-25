@@ -14,8 +14,8 @@ from .gemini import generate
 
 W, PH = 1080, 960
 MODEL = "@cf/black-forest-labs/flux-2-klein-4b"
-MIN_BEAT = 2.2                       # seconds a picture stays up, at least
-TIME_LIMIT = 12 * 60                 # drawing longer than this gives up, so the daily reel still goes out on time
+MIN_BEAT = 3.5                       # seconds a picture stays up; fewer pictures, so there is free allowance left for redraws
+TIME_LIMIT = 16 * 60                 # drawing longer than this gives up, so the daily reel still goes out on time
 STYLE = ("Modern 2D cartoon illustration, clean bold outlines, flat cel shading, bright natural colours. ")
 NOW = ("Present day, 2026: current architecture, smartphones, modern vehicles and everyday clothes of {setting}. "
        "Nothing old-fashioned. No text, no speech bubbles, no logos, no watermark.")
@@ -57,9 +57,10 @@ class Place(BaseModel):
 
 class Shot(BaseModel):
     i: int = Field(description="Beat number as given.")
-    who: List[str] = Field(description="Names of the people visible, at most 3, the main one first. Empty if nobody.")
+    who: List[str] = Field(description="Names of the people visible, at most 1. Empty if nobody.")
     place: str = Field(description="Name of the place from `places` where this frame happens.")
     scene: str = Field(description="The action and objects, 20 to 45 words, referring to people by name; do not describe their looks or re-describe the place.")
+    vehicle: str = Field(default="", description="Empty, or the one kind of vehicle that must be in this frame, e.g. 'autorickshaw'.")
 
 class Shots(BaseModel):
     setting: str = Field(description="Where the story happens, e.g. 'Kerala, India' (the default) or the other city or country the story is really set in.")
@@ -87,7 +88,11 @@ For EVERY beat describe one cartoon frame.
 - A viewer with the sound off must recognise what is happening: concrete people, action, objects and a real kind of place.
 - Set it in present-day Kerala unless the story clearly happens elsewhere; then the people, clothes and places match that setting.
 - Show the literal thing being said, never a symbol or metaphor. Use as few places as the story needs and reuse them.
-- Use cast members where the story is about them; add at most 2 other people in `others`.
+- Use cast members where the story is about them; add at most 2 other people in `others`, each with a very distinctive fixed look (age, hair, moustache or not, exact shirt colour).
+- KEEP EVERY FRAME VERY SIMPLE, the artist cannot draw complicated ones. Each frame shows EITHER one person, OR one vehicle with nobody, OR a close-up of one object, OR the empty place. Never two people, never a person with a vehicle. For a conversation, cut from one face to the other.
+- The person does one easy thing: stands, sits on a normal seat, smiles, frowns, looks surprised, or holds one large object. No counting on fingers, pointing at details, handing things over or using dashboards.
+- Vehicles: fill `vehicle` only for a frame of the vehicle alone, and then leave `who` empty.
+- `scene` describes only what is visible. No quoted words, nobody "saying" or "explaining", no signs, screens with writing, meter readings or documents to read.
 - Never a real identifiable person, politician, party, brand or deity. No children in danger, no blood, no weapons.
 - Avoid anything that needs readable writing."""
     r = generate(prompt, types.GenerateContentConfig(response_mime_type="application/json", response_schema=Shots, temperature=0.4),
@@ -101,18 +106,19 @@ For EVERY beat describe one cartoon frame.
     prev = next(shots[i] for i in range(len(beats)) if i in shots)
     for i, b in enumerate(beats):          # an odd missed beat repeats its neighbour
         prev = shot = shots.get(i, prev)
-        b["who"] = [n for n in shot.who if n in looks][:3]
+        b["vehicle"] = shot.vehicle.strip().lower()
+        b["who"] = [] if b["vehicle"] else [n for n in shot.who if n in looks][:1]
         b["scene_text"] = shot.scene
         b["place"] = shot.place if shot.place in places else next(iter(places))
     used = {n for b in beats for n in b["who"]}
     for k, b in enumerate(closing):        # the sign-off replays the story, spread from start to end
         src = beats[k * (len(beats) - 1) // max(len(closing) - 1, 1)]
-        b.update(who=src["who"], place=src["place"], scene_text=src["scene_text"], replay=beats.index(src))
+        b.update(who=src["who"], vehicle=src["vehicle"], place=src["place"], scene_text=src["scene_text"], replay=beats.index(src))
     return beats + closing, {n: looks[n] for n in used}, {b["place"]: places[b["place"]] for b in beats}, got.setting
 
-def _draw(prompt, refs=(), width=1024, height=912):
+def _draw(prompt, refs=(), width=1024, height=912, seed=7):
     url = f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID'].strip()}/ai/run/{MODEL}"
-    form = [("prompt", (None, prompt[:2040])), ("width", (None, str(width))), ("height", (None, str(height))), ("seed", (None, "7"))]
+    form = [("prompt", (None, prompt[:2040])), ("width", (None, str(width))), ("height", (None, str(height))), ("seed", (None, str(seed)))]
     for k, im in enumerate(refs):
         small = im.copy(); small.thumbnail((500, 500), Image.LANCZOS)      # references must be under 512 px
         buf = io.BytesIO(); small.save(buf, "PNG")
@@ -128,17 +134,50 @@ def portrait(look):
                  "friendly neutral expression. No text.", width=768, height=1024)
 
 def view(look, setting):
-    return _draw(f"{STYLE}Background reference: {look} In {setting}. Empty, no people, eye-level wide view. " + NOW.format(setting=setting))
+    return _draw(f"{STYLE}Background reference: {look} In {setting}. Empty: no people and no vehicles of any kind, open ground or floor in the middle, eye-level wide view. " + NOW.format(setting=setting))
 
-def picture(shot, portraits, looks, views, setting):
-    who = shot["who"]
+def vehicle_view(kind, setting):
+    return _draw(f"{STYLE}Vehicle reference: one ordinary {kind} as seen in {setting}, whole and complete, side three-quarter view, "
+                 "parked and empty, no people, plain light background. No text, no logos.")
+
+def picture(shot, portraits, looks, views, vehicles, setting, seed=7, avoid=""):
+    who, kind = shot["who"], shot["vehicle"]
     cast = " ".join(f"{n} is the person in image {k}: {looks[n]}." for k, n in enumerate(who, 1))
     keep = (" Draw each of them with exactly the same face, hairstyle, body and clothes as in their reference image, "
-            "in a new pose inside this scene. Do not add other main people.") if who else ""
+            "in a new pose inside this scene. Exactly one person in the whole picture.") if who else " No people."
     place = (" The place is the one in image 0: keep its walls, floor, furniture, objects and colours the same, "
              "only the camera may move closer.")
-    return _draw(f"{STYLE}{shot['scene_text']}{place} {cast}{keep} {NOW.format(setting=setting)}",
-                 [views[shot["place"]]] + [portraits[n] for n in who])
+    ride = (f" The only subject is one {kind}, the one in image 1, whole, standing on its wheels on the ground. Nobody in the picture."
+            if kind else " No vehicles.")
+    fix = f" Avoid this mistake: {avoid}." if avoid else ""
+    return _draw(f"{STYLE}{shot['scene_text']}{ride}{place} {cast}{keep}{fix} Correct anatomy, natural proportions. {NOW.format(setting=setting)}",
+                 [views[shot["place"]]] + [portraits[n] for n in who] + ([vehicles[kind]] if kind else []), seed=seed)
+
+class Verdict(BaseModel):
+    i: int
+    ok: bool
+    problem: str
+
+class Verdicts(BaseModel):
+    pictures: List[Verdict]
+
+def inspect(beats, pictures, portraits, looks):
+    """Gemini looks at the pictures, all in one request (the free tier counts requests). Returns {beat: what is wrong}."""
+    def small(im):
+        im = im.copy(); im.thumbnail((512, 512), Image.LANCZOS); return im
+    contents = ["""You are the strict quality checker for the cartoon frames of a short reel. First come reference drawings of the characters, then numbered frames.
+Set ok=false only for defects a viewer would notice at once: two things fused together impossibly; missing, extra, floating or see-through limbs or bodies; a broken, half-built or mixed-up vehicle; impossible size or position; a speech bubble, or letters or garbled writing; more than one person, or a person in a vehicle picture; a named character who is clearly a different person from the reference (age, sex, face, hair or clothes).
+Do NOT reject a frame because a gesture, pose, expression or small object differs from the description. In `problem` say in a few words what is wrong. Judge every frame."""]
+    for n in sorted({n for k in pictures for n in beats[k]["who"]}):
+        contents += [f"Reference of {n}: {looks[n]}", small(portraits[n])]
+    for k, im in pictures.items():
+        contents += [f"Frame {k}. Characters: {', '.join(beats[k]['who']) or 'none'}. Description: {beats[k]['scene_text']}", small(im)]
+    r = generate(contents, types.GenerateContentConfig(response_mime_type="application/json", response_schema=Verdicts, temperature=0.0),
+                 what="picture check")
+    got = r.parsed if isinstance(r.parsed, Verdicts) else Verdicts.model_validate_json(r.text)
+    if not set(pictures) <= {v.i for v in got.pictures}:
+        raise RuntimeError("picture check skipped some frames")
+    return {v.i: v.problem for v in got.pictures if v.i in pictures and not v.ok}
 
 def _again(fn, tries=3):
     for k in range(tries):
@@ -169,21 +208,33 @@ def build(reel, captions):
             saved.parent.mkdir(parents=True, exist_ok=True); portraits[name].save(saved, quality=92)
     for name, look in places.items():
         in_time(); views[name] = _again(lambda: view(look, setting))
-    pictures, missed = [], 0
-    for b in beats:
+    vehicles = {}
+    for kind in sorted({b["vehicle"] for b in beats if b["vehicle"]}):
+        in_time(); vehicles[kind] = _again(lambda: vehicle_view(kind, setting))
+    def make_one(k, seed=7, avoid=""):
         in_time()
-        if "replay" in b:
-            pictures.append(pictures[b["replay"]])
-            continue
-        print(f"   {b['start']:5.1f}s {b['place']} {b['who']}: {b['scene_text']}")
-        try:
-            pictures.append(_again(lambda: picture(b, portraits, looks, views, setting)))
-        except Exception:
-            missed += 1
-            if missed > 2:
-                raise
-            pictures.append(views[b["place"]])     # one stubborn frame shows just the place
-    reel["pictures"] = [{k: b[k] for k in ("start", "place", "who", "scene_text")} for b in beats]
+        return _again(lambda: picture(beats[k], portraits, looks, views, vehicles, setting, seed, avoid))
+    drawn = {}
+    for k, b in enumerate(beats):
+        if "replay" not in b:
+            print(f"   {b['start']:5.1f}s {b['place']} {b['who']} {b['vehicle']}: {b['scene_text']}")
+            drawn[k] = make_one(k)
+    bad = inspect(beats, drawn, portraits, looks)
+    for seed in (11,):                     # draw the rejected ones again once (the free allowance is small), then look again
+        if not bad:
+            break
+        for k, why in bad.items():
+            print(f"   frame {k} rejected: {why}")
+            drawn[k] = make_one(k, seed, why)
+        bad = inspect(beats, {k: drawn[k] for k in bad}, portraits, looks)
+    if len(bad) > len(drawn) // 3:
+        raise RuntimeError(f"{len(bad)} of {len(drawn)} pictures still failed the check")
+    for k in bad:                          # never show a broken picture: hold a good one from the same place
+        near = sorted((j for j in drawn if j not in bad and beats[j]["place"] == beats[k]["place"]), key=lambda j: abs(j - k))
+        print(f"   frame {k} still wrong ({bad[k]}), replaced")
+        drawn[k] = drawn[near[0]] if near else views[beats[k]["place"]]
+    pictures = [drawn[b.get("replay", k)] for k, b in enumerate(beats)]
+    reel["pictures"] = [{k: b[k] for k in ("start", "place", "who", "vehicle", "scene_text")} for b in beats]
     return Top(beats, pictures)
 
 class Top:
