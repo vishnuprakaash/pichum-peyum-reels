@@ -4,7 +4,7 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
-| 2026-12-25 | Kerala revising auto and taxi fares from January 1 | Roads and commute | 8.9 | no |  |
+| 2026-12-25 | Kerala revising auto and taxi fares from January 1 | Roads and commute | 8.9 | [yes](https://www.instagram.com/reel/DhWqM1Uh7OE/) |  |
 | 2026-12-24 | Online RTI access expanded to village panchayats in Kerala | Other live issue | 8.45 | [yes](https://www.instagram.com/reel/DhUFU_yBFHk/) |  |
 | 2026-12-23 | Devaswom Minister's remark on Sabarimala crowd and HC halting spot booking | Other live issue |  | [yes](https://www.instagram.com/reel/DhRglEphvQ6/) |  |
 | 2026-12-22 | Fake biodegradable carry bags sold in Kerala shops while real eco-friendly makers struggle | Kitchen economy | 8.25 | [yes](https://www.instagram.com/reel/DhO8TlLIXBw/) |  |
