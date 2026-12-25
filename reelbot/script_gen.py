@@ -134,6 +134,14 @@ STEREO_GAP = 5   # at most one stereotype-breaking reel in any 5 days: occasiona
 def _stereo_ok(hist) -> bool:
     return not any(h.get("pillar") == "Breaking stereotypes" for h in hist[-(STEREO_GAP - 1):])
 
+def _stereo_bank() -> str:
+    """Optional seed ideas for the stereotype slot: candidates only, scored like everything else."""
+    f = PROMPTS / "stereotype_angles.md"
+    if not f.exists():
+        return ""
+    return ("IDEA BANK for the stereotype slot (optional seeds: adapt one, invent a fresh one, or use none; "
+            "any idea already in USED TOPICS is used):\n" + f.read_text(encoding="utf-8"))
+
 def rank_topics(today: str, research_notes: str) -> list:
     bible = (PROMPTS / "channel_bible.md").read_text(encoding="utf-8")
     hist = _history()
@@ -156,6 +164,7 @@ If allowed, ONE of the 6 candidates may be an original, warm story that gently b
 (about age, career, gender, appearance, tradition, habits, who does what at home, and the like; social pressure is just one possible angle), told with our own cast and an original plot,
 satire base intact, never preachy, never copied from any existing reel. Use pillar "Breaking stereotypes" and headline "evergreen".
 It can be inspired by a headline, but does not need one.
+{_stereo_bank() if _stereo_ok(hist) else ""}
 
 TASK: You are the channel's editor deciding what goes viral on Malayalam Instagram today.
 Pick the 6 most promising issues from the headlines for a Pottum Podiyum reel and score each one honestly (do not inflate scores).
