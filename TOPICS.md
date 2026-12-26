@@ -4,6 +4,7 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
+| 2026-12-27 | Ward members and local body representatives get 60% honorarium hike from January 1 while ward problems remain unfunded | Other live issue | 8.55 | no |  |
 | 2026-12-26 | Statewide flash strike by RTO employees paralyzing driving tests and vehicle services across Kerala | Roads and commute | 8.05 | [yes](https://www.instagram.com/reel/DhZPFghB0hc/) |  |
 | 2026-12-25 | Kerala revising auto and taxi fares from January 1 | Roads and commute | 8.9 | [yes](https://www.instagram.com/reel/DhWqM1Uh7OE/) |  |
 | 2026-12-24 | Online RTI access expanded to village panchayats in Kerala | Other live issue | 8.45 | [yes](https://www.instagram.com/reel/DhUFU_yBFHk/) |  |
