@@ -45,6 +45,7 @@ class StoryPlan(BaseModel):
     takeaway: str = Field(description="The one concrete thing the viewer can do if it happens to them (a right, where to complain, what to ask for, a money-saving step).")
     closing_question: str = Field(description="The rhetorical question the story ends on, tied to this topic.")
     viewer_question: str = Field(description="The one question in the story that Unni asks the viewer directly about their OWN experience or opinion on this topic, easy to answer from their own life (e.g. 'നിങ്ങൾക്കും ഇങ്ങനെ ഒരു അനുഭവം ഉണ്ടായിട്ടുണ്ടോ?' reworded for this topic). It is spoken word for word in one Unni scene, wherever it fits most naturally; it may be the same line as closing_question.")
+    send_on_line: str = Field(description="Only if the takeaway can really help someone: the one Unni line that brings to mind the exact kind of person who needs it and nudges the viewer to let them know (e.g. 'ഇതൊന്നും അറിയാത്ത ഒരു അമ്മാവൻ നിങ്ങളുടെ വീട്ടിലും കാണും. പുള്ളി ഇതൊന്ന് അറിഞ്ഞിരുന്നാൽ നല്ലതാ.' reworded for this topic). Spoken word for word in one Unni scene. Never the words share, forward, send or tag. Empty string if the reel has nothing helpful to pass on.")
 
 class Reel(BaseModel):
     topic: str
@@ -52,7 +53,7 @@ class Reel(BaseModel):
     why_today: str = Field(description="One sentence on the news hook and why it is live today.")
     factual_claims: List[str] = Field(description="Every factual claim the script relies on, each with the source it came from.")
     risk_notes: str = Field(description="Anything a human reviewer should double-check (named public figures, court cases, sensitive groups). Write 'none' if nothing.")
-    story_plan: StoryPlan = Field(description="Plan this BEFORE writing scenes. The scenes must tell every part of it out loud.")
+    story_plan: StoryPlan = Field(description="Plan this BEFORE writing scenes. The scenes must tell every part of it out loud (except send_on_line when it is empty).")
     scenes: List[Scene] = Field(description="6 to 10 scenes that, read in order, form ONE continuous spoken story. Do NOT include the sign-off; it is added automatically.")
     caption_ml: str = Field(description="Instagram caption in simple Malayalam, three short parts separated by a blank line: (1) what happened, told so someone who never saw the news understands it (who, the problem, what they did, the outcome, who decided/ordered/paid it, and what each number is, e.g. 'court ordered the bank to pay', never 'bank gave'); (2) the takeaway: what the viewer can do if it happens to them; (3) the closing question from the story. No hashtags, no like/follow/share asks.")
     caption_en: str = Field(description="One or two plain English sentences: what happened and the takeaway.")
@@ -230,6 +231,10 @@ WHAT MAKES IT SHAREABLE (weave these into the same continuous story; never bolt 
   Unni turns to the viewer and asks about their own experience or opinion on this very topic, the way a friend would mid-conversation: "has this happened to you too?", "what would you have done?", "whose side are you on?".
   Word it freshly for the topic. It must be a real question a viewer can answer from their own life, not a joke question with an obvious answer. It grows out of the line before it and the next line carries on from it, so the story never pauses for it.
   Never pushy, and never mention commenting, replying, liking, sharing or following. If it comes mid-story, the closing question stays a wry rhetorical line, not a second appeal to the viewer.
+- Send-it-on nudge (only when the takeaway can really help someone): right after the takeaway, Unni brings to mind the exact kind of person who needs to know this
+  (the uncle who reads out every OTP, the friend about to sign a rent agreement, the mother who never asks for a bill) and lets the viewer feel they should let that person know.
+  One short line in story voice, worded freshly for the topic, growing out of the line before it and leading into the next. It is a statement, not a second question to the viewer.
+  Never say share, forward, send, tag or "send this video". If the reel has nothing helpful to pass on, leave send_on_line empty and skip this completely; never force it.
 - Simplicity: everyday words, one clear message, short sentences.
 CLARITY (as important as the hook): a viewer who has never seen the news must understand the whole thing in one watch, with no outside context.
 Fill story_plan first, then make sure the narration says every part of it out loud, in this order:
@@ -241,7 +246,7 @@ Fill story_plan first, then make sure the narration says every part of it out lo
      quoting the real news instance is fine and helps clarity: name the place, the bank or institution, the court and the amounts as the headline reports them,
      unless it is a sensitive case where identity should stay secret (victims, minors, sexual offences, health or private matters, or anyone the news keeps anonymous);
   3. why it matters to the viewer;
-  4. the takeaway, said plainly enough to act on (what to do, where to go, what to ask for);
+  4. the takeaway, said plainly enough to act on (what to do, where to go, what to ask for), then the send-it-on nudge if there is one;
   5. the closing question.
 Keep the real event and Unni's general commentary clearly apart. A general gripe ("banks always say 'system down'") must sound like Unni's opinion
 ("നമുക്കൊക്കെ അറിയാം..."), never like a detail of this case, and must never replace a missing fact. The satire sits on top of the facts; it never stands in for them.
