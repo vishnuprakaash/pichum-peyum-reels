@@ -4,6 +4,7 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
+| 2026-12-29 | Oil Ministry states no official complaint from Kerala on excess ethanol in petrol while motorists report mileage drop | Roads and commute | 8.4 | no |  |
 | 2026-12-28 | WhatsApp group privacy settings allow strangers to add anyone by default | Phone and scams |  | [yes](https://www.instagram.com/reel/DheYnZ7hAyt/) |  |
 | 2026-12-27 | Ward members and local body representatives get 60% honorarium hike from January 1 while ward problems remain unfunded | Other live issue | 8.55 | [yes](https://www.instagram.com/reel/DhbzvL3hCTA/) |  |
 | 2026-12-26 | Statewide flash strike by RTO employees paralyzing driving tests and vehicle services across Kerala | Roads and commute | 8.05 | [yes](https://www.instagram.com/reel/DhZPFghB0hc/) |  |
