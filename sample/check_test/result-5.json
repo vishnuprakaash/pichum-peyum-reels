@@ -1,0 +1,102 @@
+[
+ [
+  "first look / second look",
+  0,
+  {
+   "achan_proud": [],
+   "ammamma_phone": [],
+   "bg_mess": [
+    "objects: clothesline rope unattached on left"
+   ],
+   "officer": [],
+   "unni_stop": [],
+   "bg_t6": [
+    "objects: floating inset image of furniture"
+   ],
+   "t2": [
+    "objects: green block obscuring left side"
+   ],
+   "t4": [
+    "identity: shirt color is purple instead of white"
+   ],
+   "t7": [
+    "body: torso severed by horizontal gap"
+   ]
+  }
+ ],
+ [
+  "first look / second look",
+  1,
+  {
+   "achan_proud": [],
+   "ammamma_phone": [],
+   "bg_mess": [],
+   "officer": [],
+   "unni_stop": [],
+   "bg_t6": [
+    "objects: floating inset image of furniture"
+   ],
+   "t2": [],
+   "t4": [],
+   "t7": [
+    "body: torso severed by horizontal gap"
+   ]
+  }
+ ],
+ [
+  "first look / second look",
+  0,
+  {
+   "achan_scared": [],
+   "bg_home": [],
+   "bg_office": [],
+   "officer_panic": [
+    "face: mouth is open instead of closed",
+    "identity: hair is spiky instead of flat",
+    "identity: moustache is significantly thinner"
+   ],
+   "unni_talk": [
+    "body: six fingers on the viewer's left hand"
+   ],
+   "t1": [
+    "3 hands: left hand hanging; right hand hanging; right hand raised",
+    "3 arms: left arm hanging; right arm hanging from shoulder; right arm raised from elbow",
+    "body: extra forearm and hand on the right side"
+   ],
+   "t3": [
+    "face: extra eye on the forehead"
+   ],
+   "t5": [
+    "writing: misspelled text POLCIE XHQ on shirt"
+   ],
+   "t8": [
+    "body: large green block obscuring the lower torso"
+   ]
+  }
+ ],
+ [
+  "first look / second look",
+  1,
+  {
+   "achan_scared": [],
+   "bg_home": [],
+   "bg_office": [],
+   "officer_panic": [],
+   "unni_talk": [],
+   "t1": [
+    "3 hands: left hand hanging; right hand hanging; right hand raised",
+    "3 arms: left arm hanging; right arm hanging from shoulder; right arm raised from elbow",
+    "body: extra forearm and hand on the right side"
+   ],
+   "t3": [
+    "face: extra eye on the forehead"
+   ],
+   "t5": [
+    "writing: misspelled text POLCIE XHQ on shirt"
+   ],
+   "t8": [
+    "body: large green block obscuring the lower torso"
+   ]
+  }
+ ]
+]

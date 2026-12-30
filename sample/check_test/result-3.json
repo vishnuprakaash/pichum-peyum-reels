@@ -1,0 +1,122 @@
+[
+ [
+  "pictures",
+  "gemini-3.5-flash",
+  "ServerError(\"503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}\")"
+ ],
+ [
+  "pictures",
+  "gemini-3.5-flash",
+  "ServerError(\"503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}\")"
+ ],
+ [
+  "pictures",
+  "gemini-3-flash-preview",
+  {
+   "achan_proud": [],
+   "ammamma_phone": [],
+   "bg_mess": [
+    "objects: Broken floating curtain rod",
+    "objects: Detached clothesline"
+   ],
+   "officer": [],
+   "unni_stop": [],
+   "bg_t6": [
+    "objects: Floating duplicate image inset"
+   ],
+   "t2": [
+    "body: Green block on torso"
+   ],
+   "t4": [
+    "identity: Shirt color is purple"
+   ],
+   "t7": [
+    "body: Severe horizontal misalignment"
+   ]
+  }
+ ],
+ [
+  "pictures",
+  "gemini-3-flash-preview",
+  {
+   "achan_scared": [],
+   "bg_home": [],
+   "bg_office": [],
+   "officer_panic": [
+    "identity: missing hat",
+    "identity: different hair",
+    "identity: plaid shorts"
+   ],
+   "unni_talk": [],
+   "t1": [
+    "3 hands: left hand hanging; right hand hanging; right hand raised",
+    "3 arms: left arm; right arm hanging; right arm raised",
+    "body: extra arm on right side"
+   ],
+   "t3": [
+    "face: extra eye on forehead"
+   ],
+   "t5": [
+    "writing: garbled text on shirt"
+   ],
+   "t8": [
+    "objects: green block obscuring legs"
+   ]
+  }
+ ],
+ [
+  "frames",
+  "gemini-3.5-flash",
+  "ServerError(\"503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}\")"
+ ],
+ [
+  "frames",
+  "gemini-3-flash-preview",
+  {
+   "shot01_off1": [],
+   "shot02_ach_scared": [],
+   "shot03_off2": [],
+   "shot04_off3": [],
+   "shot05_ach_turn": [],
+   "shot06_two_a": [],
+   "shot07_unni_in": [],
+   "shot08_two_b": [],
+   "shot09_off3": [],
+   "shot10_amm_in": [],
+   "shot11_amm_close": [],
+   "shot12_off4": [],
+   "shot13_amm_in2": [],
+   "shot14_amm_close": [],
+   "shot15_reveal": [],
+   "shot16_ended": [],
+   "shot17_ach_soft": [],
+   "shot18_unni_talk": [],
+   "shot19_unni_close": [],
+   "shot20_unni_talk": [],
+   "shot21_ach_proud": [],
+   "shot22_fam_a": [],
+   "shot23_fam_b": [],
+   "shot24_amm_close": [],
+   "shot25_unni_cam": [],
+   "shot26_unni_end": [],
+   "x1": [
+    "person standing on furniture"
+   ],
+   "x2": [
+    "adult far too small"
+   ],
+   "x3": [
+    "two mouths"
+   ],
+   "x4": [
+    "person floating in the air"
+   ],
+   "x5": [
+    "one person covering another's face"
+   ],
+   "x6": [
+    "yellow label covering eyes"
+   ]
+  }
+ ]
+]
