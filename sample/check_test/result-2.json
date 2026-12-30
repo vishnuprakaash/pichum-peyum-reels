@@ -1,0 +1,31 @@
+{
+ "gemini-3.5-flash": "ServerError(\"503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}\")",
+ "gemini-3-flash-preview": {
+  "achan_proud": [],
+  "achan_scared": [],
+  "ammamma_phone": [],
+  "officer": [],
+  "officer_panic": [],
+  "unni_stop": [],
+  "unni_talk": [],
+  "test_picture": [
+   "3 hands: Left at side; Right at side; Right raised",
+   "3 arms: Left arm straight; Right arm straight; Right arm bent",
+   "Extra arm on right side"
+  ]
+ },
+ "gemini-flash-lite-latest": {
+  "achan_proud": [],
+  "achan_scared": [],
+  "ammamma_phone": [],
+  "officer": [],
+  "officer_panic": [],
+  "unni_stop": [],
+  "unni_talk": [],
+  "test_picture": [
+   "3 hands: Right hand hanging down by the right thigh; First left hand raised in a stop gesture with palm facing forward; Second left hand hanging down by the left thigh",
+   "3 arms: Right arm extending straight down from the right shoulder; Upper left arm bent upwards at the elbow; Extra lower left arm extending straight down from the left shoulder area",
+   "An extra third arm and hand joined to the left side of the body"
+  ]
+ }
+}
