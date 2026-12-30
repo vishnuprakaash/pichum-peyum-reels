@@ -11,10 +11,14 @@ from google.genai import types
 
 MODELS = ["gemini-3.5-flash", "gemini-3-flash-preview", "gemini-flash-lite-latest"]   # not the daily reel's first choices
 
+class Arm(BaseModel):
+    where: str = Field(description="Which side, raised or hanging, in a few words.")
+    ends_in: str = Field(description="How the arm ends: 'hand', 'hidden' (hand behind the body, an object or in a pocket), 'edge' (leaves the picture frame) or 'nothing' (cut off in the open, no hand although nothing covers it).")
+
 class Body(BaseModel):
     name: str = Field(description="Picture name exactly as given.")
     hands: List[str] = Field(description="One entry per visible hand: where it is in the picture and what it does. List every hand, even if that makes more than two.")
-    arms: List[str] = Field(description="One entry per visible arm or sleeve, tracing it from the shoulder. If one shoulder has two forearms, list both.")
+    arms: List[Arm] = Field(description="One entry per visible arm or sleeve, tracing it from the shoulder. If one shoulder has two forearms, list both. Follow each arm to its end.")
     legs: List[str] = Field(description="One entry per visible leg; empty if hidden by clothes or out of the picture.")
     heads: int = Field(description="Number of people or heads visible; 0 for an empty room.")
     body: List[str] = Field(description="Body faults: limb or hand joined to nothing, missing hand or forearm that nothing hides, six or more fingers, fused or melted fingers, hand on backwards, twisted joint, impossible proportions, a gap or hole in the body. Empty if none.")
@@ -35,7 +39,9 @@ Pictures marked ROOM must be empty of people. Where it says what the artist was 
 no cap, a messy room) is NOT a fault, but every impossible or broken thing still is."""
 
 def problems(b, room=False):
-    out = [f"{len(v)} {k}: " + "; ".join(v) for k, v in (("hands", b.hands), ("arms", b.arms), ("legs", b.legs)) if len(v) > 2]
+    out = [f"{len(v)} {k}: " + "; ".join(v) for k, v in (("hands", b.hands), ("arms", [a.where for a in b.arms]), ("legs", b.legs)) if len(v) > 2]
+    cut = [a.where for a in b.arms if a.ends_in.strip().lower() == "nothing"]
+    if cut: out.append(f"{len(cut)} arm(s) without a hand: " + "; ".join(cut))
     if b.heads != (0 if room else 1): out.append(f"{b.heads} people or heads")
     return out + [f"{k}: {x}" for k in ("body", "face", "identity", "objects", "writing") for x in getattr(b, k)]
 
@@ -108,15 +114,16 @@ class Claim(BaseModel):
 class Claims(BaseModel):
     claims: List[Claim]
 
-def confirm(pictures, wrong, client, models=None, asked=None):
+def confirm(pictures, wrong, client, models=None, asked=None, refs=None):
     """A second look at the rejected pictures, so a nit-pick does not cost a redraw. Counted extra hands, arms, legs or heads always stand."""
     counted = lambda x: x[0].isdigit()
     todo = [(n, x) for n, w in wrong.items() if w and not any(map(counted, w)) for x in w]
     if not todo: return wrong
     parts = ["""A checker reported mistakes in these cartoon pictures. It is sometimes wrong or too fussy. Look again at the exact spot of every claim
 and decide. Real: something impossible, broken, missing, duplicated, garbled, or clearly another person or other clothes than the reference.
-Not real: the claim is untrue, or it is only a matter of style, mood, pose, small shade, shape or a slightly different drawing, or it was asked for."""]
+Not real: the claim is untrue, or it is only a matter of style, mood, pose, small shade, shape or a slightly different drawing, or it was asked for.\nA garment in a clearly different colour from the reference is real unless that colour was asked for."""]
     for n in dict.fromkeys(n for n, _ in todo):
+        if refs and refs.get(n) is not None: parts += [f"Reference for {n}, the approved look:", _small(refs[n], (384, 512))]
         parts += [f"Picture {n}." + (f" The artist was asked for: {asked[n]}" if asked and asked.get(n) else ""), _small(pictures[n], (1024, 1365))]
         parts.append("Claims: " + " ".join(f"[{i}] {x}." for i, (m, x) in enumerate(todo) if m == n))
     def done(a):
@@ -134,7 +141,7 @@ def settle(pictures, redraw, client, plain, tries=2, refs=None, asked=None):
     standing picture, or None, and then the reel must stop. redraw(name, attempt, wrong) returns a new picture."""
     good, todo, log = {}, dict(pictures), {}
     for k in range(tries + 1):
-        wrong = confirm(todo, check(todo, client, refs=refs, asked=asked), client, asked=asked)
+        wrong = confirm(todo, check(todo, client, refs=refs, asked=asked), client, asked=asked, refs=refs)
         good.update({n: im for n, im in todo.items() if not wrong[n]})
         bad = {n: w for n, w in wrong.items() if w}
         for n, w in bad.items(): print(f"  {n} rejected: {' | '.join(w)}"); log.setdefault(n, []).append(w)
@@ -161,8 +168,8 @@ if __name__ == "__main__":      # test: every broken example must fail, everythi
     asked = {j[0]: j[3] for j in req["art"]}; names = list(pics); half = [names[::2], names[1::2]]
     def one(h):
         try:
-            p = {n: pics[n] for n in h}; first = check(p, c, MODELS[1:], refs, asked); return [first, confirm(p, first, c, asked=asked)]
+            p = {n: pics[n] for n in h}; first = check(p, c, MODELS[1:], refs, asked); return [first, confirm(p, first, c, asked=asked, refs=refs)]
         except Exception as e: return [repr(e)[:300]] * 2
     with ThreadPoolExecutor(2) as ex: res = [["first look / second look", k, r] for x in ex.map(one, half) for k, r in enumerate(x)]
     if "frames" in sys.argv: res.append(["frames", "", check_shots(frames, c, MODELS[1:])])
-    (here / "check_test/result-5.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    (here / "check_test/result-6.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
