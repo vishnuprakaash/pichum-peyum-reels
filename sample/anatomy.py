@@ -53,10 +53,10 @@ if __name__ == "__main__":      # test: the known bad picture must fail, the pic
     from concurrent.futures import ThreadPoolExecutor
     from google import genai
     here = Path(__file__).parent; c = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options=types.HttpOptions(timeout=100_000))
-    pics = {p.stem: Image.open(p) for p in sorted((here / "art").glob("*.png")) if not p.stem.startswith("bg_")}
-    pics["test_picture"] = Image.open(here / "check_test/unni_three_hands.png")
+    pics = {p.stem: Image.open(p).convert("RGB") for p in sorted((here / "art").glob("*.png")) if not p.stem.startswith("bg_")}
+    pics["test_picture"] = Image.open(here / "check_test/unni_three_hands.png").convert("RGB")
     def one(m):
         try: return m, check(pics, c, [m])
-        except Exception as e: return m, str(e)[:300]
+        except Exception as e: return m, repr(e)[:300]
     with ThreadPoolExecutor(3) as ex: res = dict(ex.map(one, MODELS))
     (here / "check_test/result.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))

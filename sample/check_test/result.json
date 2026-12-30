@@ -1,5 +1,0 @@
-{
- "gemini-3.5-flash": "",
- "gemini-3-flash-preview": "unrecognized data stream contents when reading image file",
- "gemini-flash-lite-latest": "'NoneType' object has no attribute 'read'"
-}
