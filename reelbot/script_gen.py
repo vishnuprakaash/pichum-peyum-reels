@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from google.genai import types
 from .config import PROMPTS, DATA, SIGN_OFF_ML, SIGN_OFF_EN
 from .gemini import generate
-from . import topics as T
+from . import topics as T, recency
 from .config import ROOT
 
 Speaker = Literal["Unni", "Ammamma", "Achan", "Amma", "Appu", "Sasi", "Reshma"]
@@ -101,6 +101,7 @@ class TopicScore(BaseModel):
     topic: str = Field(description="The issue in one line, tied to a specific headline.")
     headline: str = Field(description="The headline it comes from, copied exactly, or 'evergreen' for a stereotype-breaking story idea.")
     pillar: str
+    search_words: str = Field(description="2 to 4 plain English words that news reports on exactly this issue would have in their headlines, e.g. 'auto taxi fare Kerala' or 'digital arrest scam'. No dates, no quotes. Empty for an evergreen stereotype story.")
     relatability: int = Field(description="1-10: does an ordinary Malayali aged 18-40 living in Kerala feel this in their OWN day? "
         "9-10 = hits their own wallet, kitchen, phone, bills, commute, job/office, family or neighbours this week; "
         "6-8 = most viewers have lived it or someone at home has; 4-5 = they only know it from the news; "
@@ -128,6 +129,7 @@ def viral_score(c: dict) -> float:
     base = sum(c[k] * w for k, w in WEIGHTS.items())
     if c["relatability"] < RELATABLE_MIN:
         base *= 0.75                     # niche/outsider topics (e.g. tourist pricing) can't beat everyday ones
+    base *= recency.factor(c.get("recency"))   # old news is pushed down (measured from real news dates)
     return round(base if c["safety"] >= 6 else base * 0.3, 2)   # unsafe topics sink to the bottom
 
 STEREO_GAP = 5   # at most one stereotype-breaking reel in any 5 days: occasional, never every reel
@@ -180,10 +182,14 @@ relatability, however witty it is. Score relatability strictly by the scale in i
             c["reason"] = f"Too close to {past['date']}: {past['topic']}. " + c["reason"]
         if c.get("pillar") == "Breaking stereotypes" and not _stereo_ok(hist):
             c["freshness"] = min(c["freshness"], 2)
+        if c["headline"].strip().lower() == "evergreen" or not c["search_words"].strip():
+            c.update(recency=None, recency_note="evergreen story, no news date needed", latest="")
+        else:
+            c.update(recency.check(c["search_words"], today))
         c["viral_score"] = viral_score(c)
     cands.sort(key=lambda c: c["viral_score"], reverse=True)
     for c in cands:
-        print(f"   {c['viral_score']:>5}  {c['topic']}")
+        print(f"   {c['viral_score']:>5}  {c['topic']}  [recency {c['recency'] or '-'}: {c['recency_note']}]")
     return cands
 
 def write_script(today: str, research_notes: str, chosen: dict | None = None) -> Reel:
