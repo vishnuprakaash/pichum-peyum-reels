@@ -6,7 +6,10 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from google.genai import types
 from reelbot import tts, cartoon
-from reelbot.gemini import client
+import reelbot.gemini as G
+from google import genai
+G._client = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options=types.HttpOptions(api_version="v1beta", timeout=60_000))   # a used-up voice model hangs, so give up fast
+client = G.client
 
 HERE = Path(__file__).parent
 for d in ("art", "voice"): (HERE / d).mkdir(exist_ok=True)
@@ -50,7 +53,7 @@ if JOB == "voice":
     with ThreadPoolExecutor(3) as ex: list(ex.map(line, req["lines"]))
 heard = HERE / "heard.txt"
 takes = sorted((HERE / "voice").glob("*.wav"))
-if JOB == "voice" and takes and not heard.exists():
+if JOB == "listen" and takes and not heard.exists():
     parts = ["Transcribe each numbered Malayalam clip exactly as spoken, in Malayalam script (English words in English). Do not correct anything. One line per clip: number, words, then in brackets the speaker's emotion."]
     for t in takes: parts += [t.stem, types.Part.from_bytes(data=t.read_bytes(), mime_type="audio/wav")]
     for m in ("gemini-3-flash-preview", "gemini-flash-lite-latest"):

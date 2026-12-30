@@ -26,7 +26,8 @@ jobs:
           set +e
           python -u sample/make_assets.py art & A=$!
           python -u sample/make_assets.py voice & V=$!
-          wait $A; a=$?; wait $V; v=$?; exit $((a + v))
+          python -u sample/make_assets.py listen & L=$!
+          wait $A; a=$?; wait $V; v=$?; wait $L; exit $((a + v))
       - if: always()
         run: |
           git config user.name "reel-bot"; git config user.email "actions@users.noreply.github.com"

@@ -44,7 +44,7 @@ def cutout(name):
     if green:  near = (a[..., 1] > a[..., 0] + 45) & (a[..., 1] > a[..., 2] + 45)
     else:      near = (np.abs(a - bgc).max(-1) < 26)
     lab, _ = nd.label(near); edge = set(lab[0]) | set(lab[:, 0]) | set(lab[:, -1]) | (set(lab[-1]) if not green else set())
-    if green:
+    if green or name == "Unni":                 # gaps between arms and body
         sizes = np.bincount(lab.ravel()); edge |= {k for k in range(1, len(sizes)) if sizes[k] > 150}
     bg = np.isin(lab, [k for k in edge if k]); bg = nd.binary_dilation(bg, iterations=1)
     keep, n = nd.label(~bg); big = np.bincount(keep.ravel()); big[0] = 0; fg = keep == big.argmax()
@@ -76,7 +76,7 @@ def acted(name, lvl, blink):
             box = (int(cx - r), int(cy - r), int(cx + r), int(cy + r)); p = im.crop(box); p = p.resize((p.width * S, p.height * S), Image.LANCZOS)
             fn(ImageDraw.Draw(p), r * S); im.paste(p.resize((box[2] - box[0], box[3] - box[1]), Image.LANCZOS), box)
         skin = tuple(f["skin"])
-        if q > 0:
+        if q > 0 and not f.get('open'):
             def m(d, c):
                 w = mw * S * (.42 + .1 * (1 - q)); h = mw * S * (.12 + .42 * q); top = c - h * .35
                 pad = f.get("pad", 5) * S
@@ -114,8 +114,8 @@ def call_ui(img, t, pip, lvl=0, live=True):
     d = ImageDraw.Draw(img, "RGBA")
     d.rectangle((0, 0, W, 250), fill=(0, 0, 0, 110)); f = ImageFont.truetype(FB, 46); g = ImageFont.truetype(FB, 36)
     d.text((60, 90), "Unknown number", font=f, fill="white"); d.text((60, 155), f"Video call  04:{int(t) % 60:02d}", font=g, fill=(210, 230, 210))
-    x, y, w, h = 730, 290, 290, 400                                   # self view of whoever holds the phone
-    p = room("bg_home", 1.6, .5, .3).resize((W // 3, H // 3)).crop((30, 60, 30 + w, 60 + h)); fc = FACE[pip]; k = .95
+    x, y, w, h = 800, 280, 240, 330                                   # self view of whoever holds the phone
+    p = room("bg_home", 1.6, .5, .3).resize((W // 3, H // 3)).crop((30, 60, 30 + w, 60 + h)); fc = FACE[pip]; k = .8
     mx, my, _ = fc["mouth"]; s = acted(pip, lvl, (t % 2.7) < .12); s = s.resize((int(s.width * k), int(s.height * k)), Image.BILINEAR)
     p.paste(s, (int(w / 2 - mx * k), int(h * .62 - my * k)), s); m = Image.new("L", (w, h), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, h - 1), 28, fill=255)
     d.rounded_rectangle((x - 5, y - 5, x + w + 5, y + h + 5), 32, fill="white"); img.paste(p, (x, y), m)
@@ -134,12 +134,12 @@ def scene(shot, t, lt, p, lvl):
         k = {"off1": 1.5, "off2": 1.62, "off3": 1.85, "off4": 1.6}[shot] * (1 + .1 * ease(p)); im = room("bg_office", 1.05 + .05 * p, .5, .3)
         if shot in ("off1", "off3"): burst(im, t)
         fc = FACE["officer"]; sh = 9 * lvl * math.sin(t * 38) if shot != "off2" else 0
-        sprite(im, "officer", 540 + sh - (fc["mouth"][0] - 384) * k, 980 - fc["mouth"][1] * k, k, lvl, t, 1)
+        sprite(im, "officer", 510 + sh - (fc["mouth"][0] - 384) * k, 980 - fc["mouth"][1] * k, k, lvl, t, 1)
         call_ui(im, t, "ammamma_phone" if shot == "off4" else "achan_scared"); return im
     if shot == "reveal":                         # the curtain is down: the "police station" is a bedroom, the uniform stops at the waist
         z = 1.35 - .35 * ease(lt / .5); im = room("bg_mess", 1.0 + (z - 1) * .5, .5, .6)
         k = 1.5 * z; hop = -abs(math.sin(t * 9)) * 26
-        sprite(im, "officer_panic", 540 + 40 * math.sin(t * 5), 1830 - 1024 * k + hop, k, lvl, t, 2, 2 * math.sin(t * 9)); call_ui(im, t, "ammamma_phone")
+        sprite(im, "officer_panic", 480 + 30 * math.sin(t * 5), 1830 - 1024 * k + hop, k, lvl, t, 2, 2 * math.sin(t * 9)); call_ui(im, t, "ammamma_phone")
         if lt < .45:                             # falling cloth
             q = (lt / .45) ** 2; cur = room("bg_office", 1.05, .5, .1); off = int(H * 1.1 * q); im.paste(cur.crop((0, 0, W, max(H - off, 1))), (0, off)) if off < H else None
         return im
@@ -159,10 +159,10 @@ def scene(shot, t, lt, p, lvl):
     if shot in ("two_a", "two_b"):               # Achan with the phone, Unni beside him
         im = room("bg_home", 1.0 + .06 * p, .5, .8); z = 1 + .05 * ease(p)
         sprite(im, "achan_scared", 300, 1960 - 1010 * 1.25 * z, 1.25 * z, L("a", "a" if shot == "two_a" else "u"), t, 3)
-        sprite(im, "unni_stop", 790 + 900 * (1 - back(lt / .4)) * (shot == "two_a"), 1960 - 1060 * 1.28 * z, 1.28 * z, L("u", "a" if shot == "two_a" else "u"), t, 5); return im
+        sprite(im, "unni_stop", 790 + 900 * (1 - back(lt / .4)) * (shot == "two_a"), 1990 - 1024 * 1.28 * z, 1.28 * z, L("u", "a" if shot == "two_a" else "u"), t, 5); return im
     if shot in ("fam_a", "fam_b"):               # everyone, after the call
         im = room("bg_home", 1.0 + .06 * p, .5, .8); a = shot == "fam_a"
-        sprite(im, "Unni", 540, 1960 - 1130 * 1.15, 1.15, 0, t, 5)
+        sprite(im, "Unni", 540, 2010 - 1024 * 1.35, 1.35, 0, t, 5)
         sprite(im, "achan_proud", 235, 2010 - 1010 * 1.15, 1.15, lvl if a else 0, t, 3)
         sprite(im, "ammamma_phone", 850, 2010 - 1010 * 1.05, 1.05, 0 if a else lvl, t, 8); return im
     raise KeyError(shot)
@@ -215,7 +215,7 @@ def ass(tl, end):
         x.append(b + min(GAP[i], .3) - .05)
         for c, s, z in zip(cs, x, x[1:]): ev.append(f"Dialogue: 0,{T(s)},{T(z)},Cap,,0,0,0,,{{\\c{CAPCOL[who]}\\fad(60,0)\\t(0,90,\\fscx106\\fscy106)\\t(90,170,\\fscx100\\fscy100)}}{c}")
     for i, f0, f1, tx in STICK:
-        a, b = tl[i]; ev.append(f"Dialogue: 2,{T(a + (b - a) * f0)},{T(a + (b - a) * f1)},Stick,,0,0,0,,{{\\fad(80,60)\\t(0,140,\\fscx114\\fscy114)\\t(140,260,\\fscx100\\fscy100)\\frz2}}{tx}")
+        a, b = tl[i]; pos = "\\an5\\pos(480,1120)" if i == "10" else ""; ev.append(f"Dialogue: 2,{T(a + (b - a) * f0)},{T(a + (b - a) * f1)},Stick,,0,0,0,,{{{pos}\\fad(80,60)\\t(0,140,\\fscx114\\fscy114)\\t(140,260,\\fscx100\\fscy100)\\frz2}}{tx}")
     (OUT / "c.ass").write_text(f"[Script Info]\nScriptType: v4.00+\nPlayResX: {W}\nPlayResY: {H}\nWrapStyle: 0\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
         + "\n".join([st("Cap", 78, "&H00FFFFFF", "&H00151515", 1, 7, 2, 380), st("Stick", 84, "&H00101010", "&H0040C8F8", 3, 18, 8, 300), st("Mark", 40, "&H40FFFFFF", "&H90000000", 1, 3, 9, 60).replace("Noto Sans Malayalam", "DejaVu Sans")])
         + "\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n" + "\n".join(ev) + "\n", encoding="utf-8")
