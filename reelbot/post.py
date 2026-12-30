@@ -2,6 +2,7 @@
 import datetime, json, os, subprocess, sys, time, zoneinfo, tempfile, glob
 from .instagram import post_reel, post_reel_from_url, remove_release_file, UploadRefused
 from . import topics, telegram
+from .config import POST_AT, slot_of, clock
 
 def gh(*args):
     return subprocess.run(["gh", *args], capture_output=True, text=True, check=True).stdout
@@ -94,20 +95,40 @@ def append_cover(d, cover):
     print("Cover appended")
     return int((dur + COVER_SECONDS / 2) * 1000)
 
+def due(tag):
+    """When a reel may post, in Kerala time."""
+    day = datetime.date.fromisoformat(tag[:10])
+    return datetime.datetime.combine(day, datetime.time(*POST_AT[slot_of(tag)]), zoneinfo.ZoneInfo("Asia/Kolkata"))
+
+def open_reels(slot):
+    """[(tag, issue number)] of approved, unposted reels of this slot, oldest issue first."""
+    issues = json.loads(gh("issue", "list", "--label", "approved", "--label", "reel", "--state", "open", "--json", "number,title"))
+    found = [(i["title"].split()[-1], i["number"]) for i in issues]     # "Reel for 2026-12-12" -> 2026-12-12
+    return sorted([x for x in found if slot_of(x[0]) == slot], key=lambda x: x[1])
+
+def wait():
+    """Hold until the posting time if a reel of this slot is due later today; otherwise return at once."""
+    now = datetime.datetime.now(zoneinfo.ZoneInfo("Asia/Kolkata"))
+    later = [due(t) for t, _ in open_reels(os.getenv("SLOT", "daily")) if due(t) > now and due(t).date() == now.date()]
+    if later:
+        s = (min(later) - now).total_seconds()
+        print(f"Waiting {s / 60:.0f} minutes, until {min(later):%H:%M}")
+        time.sleep(s + 5)
+
 def main():
     now = datetime.datetime.now(zoneinfo.ZoneInfo("Asia/Kolkata"))
     if os.getenv("GITHUB_EVENT_NAME") == "issues" and (now.hour, now.minute) < (7, 30):
         print("Approved early; the 7:30 AM IST run will post it.")
         return
-    issues = json.loads(gh("issue", "list", "--label", "approved", "--label", "reel", "--state", "open",
-                           "--json", "number,title"))
-    if not issues:
+    slot = os.getenv("SLOT", "daily")            # each workflow posts only its own kind of reel
+    reels = open_reels(slot)
+    if not reels:
         print("Nothing approved to post.")
         return
-    for iss in sorted(issues, key=lambda x: x["number"]):
-        tag = iss["title"].split()[-1]          # "Reel for 2026-12-12" -> 2026-12-12
-        if tag > now.date().isoformat():
-            print(f"Reel for {tag} is for a later day; it posts at 7:30 AM IST that day.")
+    for tag, number in reels:
+        # a daily reel may go out before 7:30 on its own day when the run is started by hand, as before
+        if tag[:10] > now.date().isoformat() or (slot != "daily" and now < due(tag)):
+            print(f"Reel for {tag} is for later; it posts at {clock(slot)} IST on {tag[:10]}.")
             continue
         d = tempfile.mkdtemp()
         gh("release", "download", f"reel-{tag}", "--dir", d, "--pattern", "reel.mp4", "--pattern", "caption.txt",
@@ -136,10 +157,10 @@ def main():
             except Exception as e:
                 notes.append(f"Telegram failed: {e}")
                 print("Telegram failed:", e)
-        gh("issue", "comment", str(iss["number"]), "--body", "\n".join(notes))
+        gh("issue", "comment", str(number), "--body", "\n".join(notes))
         if ig_error:
             raise ig_error
-        gh("issue", "close", str(iss["number"]))
+        gh("issue", "close", str(number))
 
 if __name__ == "__main__":
-    main()
+    wait() if "--wait" in sys.argv else main()
