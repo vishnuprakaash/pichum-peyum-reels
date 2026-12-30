@@ -5,6 +5,7 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
 | 2026-12-31-acted | Fake police 'digital arrest' video call demanding ₹2 lakh, and how to handle it | Phone and scams |  | no |  |
+| 2026-12-31 | Up to 50% discount on pending traffic e-challans in Kerala till January 31 | Roads and commute | 8.4 | no |  |
 | 2026-12-30 | Salaried class facing stagnant increments and layoffs while living costs spike at year-end | Kitchen economy | 8.9 | [yes](https://www.instagram.com/reel/DhjneqSsRsL/) |  |
 | 2026-12-29 | Oil Ministry states no official complaint from Kerala on excess ethanol in petrol while motorists report mileage drop | Roads and commute | 8.4 | [yes](https://www.instagram.com/reel/Dhg9ZlVsdwC/) |  |
 | 2026-12-28 | WhatsApp group privacy settings allow strangers to add anyone by default | Phone and scams |  | [yes](https://www.instagram.com/reel/DheYnZ7hAyt/) |  |
