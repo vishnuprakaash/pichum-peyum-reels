@@ -52,7 +52,8 @@ if __name__ == "__main__":  # python -m reelbot.telegram  (REEL_TAG=YYYY-MM-DD r
                         "--pattern", "caption.txt", "--pattern", "script.json", "--pattern", "cover.png"], check=True)
         prepare_for_instagram(d)
         cover = f"{d}/cover.png" if os.path.exists(f"{d}/cover.png") else None
-        head = f"Preview: posts to Instagram at 7:30 AM IST on {tag}.\n"
+        from .config import clock, slot_of
+        head = f"Preview: posts to Instagram at {clock(slot_of(tag))} IST on {tag[:10]}.\n"
         try:
             from .align import summary
             rep = json.load(open(f"{d}/script.json", encoding="utf-8")).get("sync_check")

@@ -29,5 +29,15 @@ VOICES = {
 # 7 PM IST posting; Kerala time is used for dates.
 TZ = "Asia/Kolkata"
 
+# Two reels a day (Vishnu, 2026-12-30). A reel's tag is its date, plus "-acted" for the acted-story add-on.
+POST_AT = {"daily": (7, 30), "acted": (19, 0)}   # Kerala time
+
+def slot_of(tag):
+    return "acted" if tag.endswith("-acted") else "daily"
+
+def clock(slot):
+    h, m = POST_AT[slot]
+    return f"{(h - 1) % 12 + 1}:{m:02d} {'AM' if h < 12 else 'PM'}"
+
 # Handle shown on every reel (top right). Set to "" to turn off.
 WATERMARK = os.getenv("WATERMARK", "@pottum.podiyum")

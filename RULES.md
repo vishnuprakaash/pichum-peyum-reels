@@ -23,6 +23,8 @@ These rules are permanent. The script writer and the topic scorer read this file
 ## Delivery
 10. Every reel posts to Instagram (@pottum.podiyum) at 7:30 AM IST (built at about 3:15 AM; if GitHub starts the build late, it posts as soon as it is ready), and Vishnu's private chat with the Telegram bot @pottumpodiyumbot gets the video, cover and caption as a preview as soon as the reel is built, then a message with the Instagram link once it posts. YouTube auto-posting was removed on 2026-12-21 (Vishnu: the YouTube channel was banned); the post run posts to Instagram and Telegram only.
 
+    - **Two reels a day** (Vishnu, 2026-12-30): the narrated reel stays the daily reel in its usual style at 7:30 AM IST; an acted-story reel, where the characters play out the story and speak in their own voices with no narrator, is the add-on and posts at 7:00 PM IST. The two never share a topic.
+
 ## Storage
 11. **Clean up every day** (9 PM IST): a reel's video, audio and script are deleted from GitHub 3 days after it posts (7 days if it never posted), build files after 2 days, and run logs after 14 days. TOPICS.md and the topic history are never deleted.
 

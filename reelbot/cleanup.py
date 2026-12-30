@@ -28,7 +28,7 @@ def main():
             tag = r["tag_name"]
             if not tag.startswith("reel-"): continue
             try:
-                d = datetime.date.fromisoformat(tag[5:])
+                d = datetime.date.fromisoformat(tag[5:15])   # "reel-2026-12-31" or "reel-2026-12-31-acted"
             except ValueError:
                 continue
             age = (today - d).days

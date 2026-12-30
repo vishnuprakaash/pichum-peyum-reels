@@ -1,0 +1,50 @@
+name: Post the acted reel (second reel of the day)
+
+on:
+  schedule:                 # GitHub starts these late by up to hours, so they start early and wait for the posting time
+    - cron: "0 10 * * *"    # 3:30 PM IST
+    - cron: "30 11 * * *"   # 5:00 PM IST, in case the first never started
+    - cron: "30 14 * * *"   # 8:00 PM IST, last chance the same evening
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: post-acted
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      SLOT: acted
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Wait for the posting time (only if an acted reel is due today)
+        run: python -m reelbot.post --wait
+      - name: Install ffmpeg and fonts
+        run: git pull -q --rebase && sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+      - name: Post to Instagram
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          TG_BOT_KEY: ${{ secrets.TG_BOT_KEY }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          GRAPH_VERSION: ${{ vars.GRAPH_VERSION || 'v23.0' }}
+        run: python -m reelbot.post
+      - name: Record it in the used-topics log
+        if: always()
+        run: |
+          git config user.name "pottum-podiyum-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history.json TOPICS.md
+          git diff --cached --quiet || (git commit -m "Mark reel as posted" && git pull --rebase -q && git push)

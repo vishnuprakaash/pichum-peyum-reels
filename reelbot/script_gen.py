@@ -135,7 +135,7 @@ def viral_score(c: dict) -> float:
 STEREO_GAP = 5   # at most one stereotype-breaking reel in any 5 days: occasional, never every reel
 
 def _stereo_ok(hist) -> bool:
-    return not any(h.get("pillar") == "Breaking stereotypes" for h in hist[-(STEREO_GAP - 1):])
+    return not any(h.get("pillar") == "Breaking stereotypes" for h in [h for h in hist if len(h["date"]) == 10][-(STEREO_GAP - 1):])   # the daily reel only, not the acted add-on
 
 def rank_topics(today: str, research_notes: str) -> list:
     bible = (PROMPTS / "channel_bible.md").read_text(encoding="utf-8")
