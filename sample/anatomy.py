@@ -48,15 +48,33 @@ def check(pictures, client, models=MODELS):
         print("body check:", m, "failed:", str(last)[:200])
     raise last
 
+def settle(pictures, redraw, client, plain, tries=2):
+    """Checks all pictures, redraws the failed ones (telling the artist what was wrong) and checks those again.
+    A picture that still fails, or that could not be checked, is never used: plain(name) gives the character's approved
+    standing picture, or None, and then the reel must stop. redraw(name, attempt, wrong) returns a new picture."""
+    good, todo, log = {}, dict(pictures), {}
+    for k in range(tries + 1):
+        wrong = check(todo, client)
+        good.update({n: im for n, im in todo.items() if not wrong[n]})
+        bad = {n: w for n, w in wrong.items() if w}
+        for n, w in bad.items(): print(f"  {n} rejected: {' | '.join(w)}"); log.setdefault(n, []).append(w)
+        if not bad: return good, log
+        if k < tries: todo = {n: redraw(n, k + 1, w) for n, w in bad.items()}
+    for n in bad:
+        good[n] = plain(n)
+        if good[n] is None: raise RuntimeError(f"{n} still has a wrong body after {tries} redraws: {bad[n]}")
+        print(f"  {n} still wrong, using the plain standing picture")
+    return good, log
+
 if __name__ == "__main__":      # test: the known bad picture must fail, the pictures in use must pass
     import json, os
     from concurrent.futures import ThreadPoolExecutor
     from google import genai
-    here = Path(__file__).parent; c = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options=types.HttpOptions(timeout=100_000))
+    here = Path(__file__).parent; c = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options=types.HttpOptions(api_version="v1beta", timeout=100_000))
     pics = {p.stem: Image.open(p).convert("RGB") for p in sorted((here / "art").glob("*.png")) if not p.stem.startswith("bg_")}
     pics["test_picture"] = Image.open(here / "check_test/unni_three_hands.png").convert("RGB")
     def one(m):
         try: return m, check(pics, c, [m])
         except Exception as e: return m, repr(e)[:300]
-    with ThreadPoolExecutor(3) as ex: res = dict(ex.map(one, MODELS))
-    (here / "check_test/result.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    with ThreadPoolExecutor(3) as ex: res = dict(ex.map(one, sys.argv[1:] or MODELS))
+    (here / "check_test/result-2.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))

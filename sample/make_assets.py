@@ -15,21 +15,32 @@ HERE = Path(__file__).parent
 for d in ("art", "voice"): (HERE / d).mkdir(exist_ok=True)
 JOB = sys.argv[1]   # "art" or "voice"; the two run side by side
 req = json.load(open(HERE / "request.json", encoding="utf-8"))
-for name, ref, size, text in (req["art"] if JOB == "art" else []):
-    out = HERE / "art" / f"{name}.png"
-    if out.exists(): continue
+def portrait(ref):
+    p = HERE / "art" / f"{ref}.png"
+    return Image.open(p if p.exists() else cartoon.ASSETS / "characters" / f"{ref}.jpg").convert("RGB")
+def draw(job, seed=7, wrong=()):
+    name, ref, size, text = job
     w, h = map(int, size.split("x"))
-    refs = []
-    if ref:
-        p = HERE / "art" / f"{ref}.png"
-        refs = [Image.open(p if p.exists() else cartoon.ASSETS / "characters" / f"{ref}.jpg").convert("RGB")]
     tail = (" " + cartoon.NOW.format(setting="Kerala, India")) if name.startswith("bg_") else \
-        " One person only, correct anatomy, plain solid flat bright green background, no shadow. No text, no logos."
-    try:
-        cartoon._draw(cartoon.STYLE + text + tail, refs, w, h, seed=req.get("seeds", {}).get(name, 7)).save(out)
-        print("drew", name)
-    except Exception as e:
-        print("picture failed", name, str(e)[:300])
+        " One person only, exactly two arms and two hands, correct anatomy, plain solid flat bright green background, no shadow. No text, no logos."
+    fix = f" Avoid this mistake: {'; '.join(wrong)[:300]}." if wrong else ""
+    im = cartoon._draw(cartoon.STYLE + text + fix + tail, [portrait(ref)] if ref else [], w, h, seed=seed)
+    print("drew", name); return im
+if JOB == "art":
+    import anatomy
+    jobs = {j[0]: j for j in req["art"]}; new = {}
+    for name, job in jobs.items():
+        if (HERE / "art" / f"{name}.png").exists(): continue
+        im = cartoon._again(lambda: draw(job))
+        if name.startswith("bg_"): im.save(HERE / "art" / f"{name}.png"); continue
+        # checked straight away, because later pictures of the same person copy this one
+        good, _ = anatomy.settle({name: im}, lambda n, k, w: draw(jobs[n], 7 + 4 * k, w), client(),
+                                 lambda n: portrait(jobs[n][1]) if jobs[n][1] else None) if any(j[1] == name for j in jobs.values()) else ({}, 0)
+        if good: good[name].save(HERE / "art" / f"{name}.png")
+        else: new[name] = im
+    if new:                                     # the rest go in one request; the free tier counts requests
+        good, _ = anatomy.settle(new, lambda n, k, w: draw(jobs[n], 7 + 4 * k, w), client(), lambda n: portrait(jobs[n][1]) if jobs[n][1] else None)
+        for n, im in good.items(): im.save(HERE / "art" / f"{n}.png")
 MODELS = [os.environ["ONLY_MODEL"]] if os.environ.get("ONLY_MODEL") else ["gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"]
 dead = set()
 def line(job):
