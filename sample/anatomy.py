@@ -100,13 +100,41 @@ def check_shots(frames, client, models=MODELS):
         return {n: got[n] for n in frames} if set(frames) <= set(got) else None
     return _ask(parts, Shots, client, models, done)
 
+class Claim(BaseModel):
+    i: int = Field(description="Claim number as given.")
+    seen: str = Field(description="What is really visible at that spot, in a few words; for fingers count them one by one.")
+    real: bool = Field(description="True only if the claim is correct AND an ordinary viewer would notice it as a mistake.")
+
+class Claims(BaseModel):
+    claims: List[Claim]
+
+def confirm(pictures, wrong, client, models=None, asked=None):
+    """A second look at the rejected pictures, so a nit-pick does not cost a redraw. Counted extra hands, arms, legs or heads always stand."""
+    counted = lambda x: x[0].isdigit()
+    todo = [(n, x) for n, w in wrong.items() if w and not any(map(counted, w)) for x in w]
+    if not todo: return wrong
+    parts = ["""A checker reported mistakes in these cartoon pictures. It is sometimes wrong or too fussy. Look again at the exact spot of every claim
+and decide. Real: something impossible, broken, missing, duplicated, garbled, or clearly another person or other clothes than the reference.
+Not real: the claim is untrue, or it is only a matter of style, mood, pose, small shade, shape or a slightly different drawing, or it was asked for."""]
+    for n in dict.fromkeys(n for n, _ in todo):
+        parts += [f"Picture {n}." + (f" The artist was asked for: {asked[n]}" if asked and asked.get(n) else ""), _small(pictures[n], (1024, 1365))]
+        parts.append("Claims: " + " ".join(f"[{i}] {x}." for i, (m, x) in enumerate(todo) if m == n))
+    def done(a):
+        got = {c.i: c.real for c in a.claims}
+        return got if set(range(len(todo))) <= set(got) else None
+    real = _ask(parts, Claims, client, models or MODELS[::-1], done)
+    out = {n: list(w) for n, w in wrong.items()}
+    for i, (n, x) in enumerate(todo):
+        if not real[i]: print(f"  {n}: '{x}' dismissed on a second look"); out[n].remove(x)
+    return out
+
 def settle(pictures, redraw, client, plain, tries=2, refs=None, asked=None):
     """Checks all pictures, redraws the failed ones (telling the artist what was wrong) and checks those again.
     A picture that still fails, or that could not be checked, is never used: plain(name) gives the character's approved
     standing picture, or None, and then the reel must stop. redraw(name, attempt, wrong) returns a new picture."""
     good, todo, log = {}, dict(pictures), {}
     for k in range(tries + 1):
-        wrong = check(todo, client, refs=refs, asked=asked)
+        wrong = confirm(todo, check(todo, client, refs=refs, asked=asked), client, asked=asked)
         good.update({n: im for n, im in todo.items() if not wrong[n]})
         bad = {n: w for n, w in wrong.items() if w}
         for n, w in bad.items(): print(f"  {n} rejected: {' | '.join(w)}"); log.setdefault(n, []).append(w)
@@ -130,11 +158,11 @@ if __name__ == "__main__":      # test: every broken example must fail, everythi
     for p in sorted((here / "check_test/pictures").glob("*.jpg")):      # bg_t1.jpg, t2__Achan.jpg: number, then whose reference
         n, _, r = p.stem.partition("__"); pics[n] = load(p); refs[n] = ref(r)
     frames = {p.stem: load(p) for p in sorted((here / "check_test/frames").glob("*.jpg"))}
-    names = list(pics); half = [names[::2], names[1::2]]
-    jobs = [("pictures", m, h) for m in MODELS[1:] for h in half] + ([("frames", m, None) for m in MODELS[1:2]] if "frames" in sys.argv else [])
-    def one(j):
-        kind, m, h = j
-        try: return check({n: pics[n] for n in h}, c, [m], refs, {j[0]: j[3] for j in req["art"]}) if h else check_shots(frames, c, [m])
-        except Exception as e: return repr(e)[:300]
-    with ThreadPoolExecutor(4) as ex: res = [[j[0], j[1], r] for j, r in zip(jobs, ex.map(one, jobs))]
-    (here / "check_test/result-4.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    asked = {j[0]: j[3] for j in req["art"]}; names = list(pics); half = [names[::2], names[1::2]]
+    def one(h):
+        try:
+            p = {n: pics[n] for n in h}; first = check(p, c, MODELS[1:], refs, asked); return [first, confirm(p, first, c, asked=asked)]
+        except Exception as e: return [repr(e)[:300]] * 2
+    with ThreadPoolExecutor(2) as ex: res = [["first look / second look", k, r] for x in ex.map(one, half) for k, r in enumerate(x)]
+    if "frames" in sys.argv: res.append(["frames", "", check_shots(frames, c, MODELS[1:])])
+    (here / "check_test/result-5.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
