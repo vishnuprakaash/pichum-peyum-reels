@@ -24,10 +24,12 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: |
           set +e
-          python -u sample/make_assets.py art & A=$!
-          python -u sample/make_assets.py voice & V=$!
-          python -u sample/make_assets.py listen & L=$!
-          wait $A; a=$?; wait $V; v=$?; wait $L; exit $((a + v))
+          python -u sample/make_assets.py art
+          for m in gemini-3.8-flash-lite-tts gemini-3.1-flash-tts-preview gemini-2.5-flash-preview-tts; do
+            ONLY_MODEL=$m timeout 200 python -u sample/make_assets.py voice &
+          done
+          for i in $(seq 40); do sleep 5; [ $(ls sample/voice/*.wav | wc -l) -ge 16 ] && sleep 1 && break; done
+          exit 0
       - if: always()
         run: |
           git config user.name "reel-bot"; git config user.email "actions@users.noreply.github.com"

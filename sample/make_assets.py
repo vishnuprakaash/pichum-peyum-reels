@@ -30,7 +30,7 @@ for name, ref, size, text in (req["art"] if JOB == "art" else []):
         print("drew", name)
     except Exception as e:
         print("picture failed", name, str(e)[:300])
-MODELS = ["gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"]
+MODELS = [os.environ["ONLY_MODEL"]] if os.environ.get("ONLY_MODEL") else ["gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"]
 dead = set()
 def line(job):
     i, who, text = job
@@ -42,6 +42,7 @@ def line(job):
             if m in dead: break
             try:
                 a = tts.trim_silence(tts._via_interactions(client(), m, text, voice, style))
+                if out.exists(): return
                 sf.write(out, a, tts.SR); print("voice", i, who, m, round(len(a) / tts.SR, 1)); return
             except Exception as e:
                 print("voice failed", i, m, str(e)[:250])

@@ -2,7 +2,8 @@
 import json, math, random, re, subprocess, sys
 from multiprocessing import Pool
 from pathlib import Path
-import numpy as np, soundfile as sf
+import cv2, numpy as np, soundfile as sf
+cv2.setNumThreads(1)
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 HERE = Path(__file__).parent; ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
@@ -14,10 +15,23 @@ LINES = {i: (w, t) for i, w, t in REQ["lines"]}
 
 # ---------- timeline ----------
 GAP = {"01": .12, "02": .15, "03": .12, "04": .1, "05": .1, "06": .25, "07": .15, "08": .15, "09": .35, "10": 1.0, "11": .3, "12": .3, "13": .3, "14": .55, "15": .55, "16": .7}
+PACE = {"16": 1.06, "12": 1.12}
+def take(i):
+    """The voice take, long pauses shortened and played slightly faster (same pitch) so the dialogue stays snappy."""
+    out = OUT / f"v{i}.wav"
+    if not out.exists():
+        a, sr = sf.read(HERE / "voice" / f"{i}.wav", dtype="float32"); quiet = np.convolve(np.abs(a), np.ones(480) / 480, "same") < .008
+        keep = np.ones(len(a), bool); run = 0; lim = int((.5 if i == "16" else .22) * SR)
+        for n, q in enumerate(quiet):
+            run = run + 1 if q else 0
+            if run > lim: keep[n] = False
+        sf.write(OUT / f"x{i}.wav", a[keep], SR)
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(OUT / f"x{i}.wav"), "-af", f"atempo={PACE.get(i, 1.15)}", str(out)], check=True)
+    return sf.read(out, dtype="float32")
 def timeline():
     t, tl, parts = 0.15, {}, [np.zeros(int(.15 * SR), np.float32)]
     for i in LINES:
-        a, sr = sf.read(HERE / "voice" / f"{i}.wav", dtype="float32")
+        a, sr = take(i)
         ref = np.sqrt(np.mean(a[np.abs(a) > .02] ** 2)); a = a * (.13 / ref); a = np.tanh(a * 1.15) / 1.15
         tl[i] = (t, t + len(a) / SR); parts += [a, np.zeros(int(GAP[i] * SR), np.float32)]
         t = sum(len(p) for p in parts) / SR
@@ -59,10 +73,11 @@ def art(name):
     if name not in _c:
         _c[name] = Image.open(OUT / f"cut_{name}.png")
     return _c[name]
-def bg(name):
+def bg(name, blur=0):
+    key = name; name = f"{name}~{blur}"
     if name not in _c:
-        im = Image.open(HERE / "art" / f"{name}.png").convert("RGB"); s = max(W * 1.2 / im.width, H * 1.2 / im.height)
-        _c[name] = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
+        im = Image.open(HERE / "art" / f"{key}.png").convert("RGB"); s = max(W * 1.2 / im.width, H * 1.2 / im.height)
+        im = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS); _c[name] = im.filter(ImageFilter.GaussianBlur(blur)) if blur else im
     return _c[name]
 
 def acted(name, lvl, blink):
@@ -100,14 +115,18 @@ def back(p): p = min(max(p, 0), 1) - 1; return 1 + p * p * (2.7 * p + 1.7)
 def sprite(img, name, cx, top, k, lvl, t, seed, rot=0.):
     blink = ((t + seed * 1.37) % 3.1) < .12
     s = acted(name, lvl, blink); sway = math.sin(t * 1.7 + seed) * .5 + rot + math.sin(t * 7) * .7 * lvl
-    s = s.resize((int(s.width * k), int(s.height * k * (1 + .012 * lvl + .004 * math.sin(t * 2.4 + seed)))), Image.BILINEAR)
-    s = s.rotate(sway, Image.BICUBIC, center=(s.width / 2, s.height))
-    img.paste(s, (int(cx - s.width / 2), int(top - 5 * lvl)), s)
+    ky = k * (1 + .012 * lvl + .004 * math.sin(t * 2.4 + seed)); r = math.radians(-sway); c, n = math.cos(r), math.sin(r)
+    px, py = s.width * k / 2, s.height * ky                              # sways around the feet
+    M = np.float32([[c * k, -n * ky, cx - c * px + n * py], [n * k, c * ky, top - 5 * lvl + py - n * px - c * py]])
+    lay = cv2.warpAffine(np.asarray(s), M, (W, H), flags=cv2.INTER_LINEAR); al = cv2.merge([lay[..., 3]] * 3)
+    base = np.asarray(img); out = cv2.add(cv2.multiply(lay[..., :3], al, scale=1 / 255), cv2.multiply(base, 255 - al, scale=1 / 255))
+    img.paste(Image.fromarray(out))
 
 def room(name, z, fx=.5, fy=.5, blur=0):
-    b = bg(name); w, h = W * 1.2 / z, H * 1.2 / z
-    im = b.resize((W, H), Image.BILINEAR, box=((b.width - w) * fx, (b.height - h) * fy, (b.width - w) * fx + w, (b.height - h) * fy + h))
-    return im.filter(ImageFilter.GaussianBlur(blur)) if blur else im
+    b = bg(name, blur); w, h = W * 1.2 / z, H * 1.2 / z
+    x, y = (b.width - w) * fx, (b.height - h) * fy
+    im = Image.fromarray(cv2.warpAffine(np.asarray(b), np.float32([[W / w, 0, -x * W / w], [0, H / h, -y * H / h]]), (W, H), flags=cv2.INTER_LINEAR))
+    return im
 
 FB = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 def call_ui(img, t, pip, lvl=0, live=True):
@@ -208,7 +227,7 @@ def ass(tl, end):
     ev = [f"Dialogue: 4,{T(0)},{T(end)},Mark,,0,0,0,,@pottum.podiyum"]
     for i, (who, text) in LINES.items():
         a, b = tl[i]; text = text.replace("ഒന്ന് ഒമ്പത് മൂന്ന് പൂജ്യത്തിൽ", "1930-ൽ"); cs = chunks(text); spoken = [len(c) + (22 if "1930" in c else 0) for c in cs]
-        au, sr = sf.read(HERE / "voice" / f"{i}.wav", dtype="float32"); e = np.convolve(np.abs(au), np.ones(960) / 960, "same"); x = [a]; acc = 0
+        au, sr = take(i); e = np.convolve(np.abs(au), np.ones(960) / 960, "same"); x = [a]; acc = 0
         for w in spoken[:-1]:                                          # cut captions at the pause nearest to where the words should end
             acc += w; g = (b - a) * acc / sum(spoken); lo, hi = [int(max(0, min(g + d, b - a)) * SR) for d in (-.35, .35)]
             idx = np.arange(lo, hi); x.append(a + float(idx[np.argmin(e[lo:hi] + .02 * np.abs(idx / SR - g))]) / SR)
@@ -221,6 +240,7 @@ def ass(tl, end):
         + "\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n" + "\n".join(ev) + "\n", encoding="utf-8")
 
 def prep():
+    for p in OUT.glob("[vx]*.wav"): p.unlink()
     for n in FACE: cutout(n).save(OUT / f"cut_{n}.png")
     tl, mix = timeline(); n = int(len(mix) / SR * FPS); hop = SR // FPS
     r = np.array([np.sqrt(np.mean(mix[i * hop:(i + 1) * hop] ** 2)) for i in range(n)]); r = np.clip(r / np.percentile(r[r > .01], 88), 0, 1)
