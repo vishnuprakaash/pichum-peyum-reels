@@ -192,7 +192,7 @@ PLAN = [("01", 0, 1, "off1"), ("02", 0, 1, "ach_scared"), ("03", 0, .5, "off2"),
         ("12", 0, .4, "unni_talk"), ("12", .4, .62, "unni_close"), ("12", .62, 1, "unni_talk"), ("13", 0, .5, "ach_proud"), ("13", .5, 1, "fam_a"), ("14", 0, .5, "fam_b"), ("14", .5, 1, "amm_close"),
         ("15", 0, 1, "unni_cam"), ("16", 0, 1, "unni_end")]
 STICK = [("03", .5, 1, "₹2 ലക്ഷം!"), ("12", .06, .4, "Digital arrest = തട്ടിപ്പ്"), ("12", .4, .7, "Call cut ചെയ്യുക"), ("12", .72, 1, "Cyber helpline: 1930"), ("10", .15, 1, "വ്യാജ police!")]
-CAPCOL = {"Officer": "&H005A5AFF", "Achan": "&H0050C8F5", "Ammamma": "&H00A0F0A0", "Unni": "&H00FFFFFF"}
+CAPCOL = {"Officer": "&H009C9CFF", "Achan": "&H0050C8F5", "Ammamma": "&H00A0F0A0", "Unni": "&H00FFFFFF"}
 
 def shots(tl):
     out = []
@@ -206,7 +206,7 @@ def shots(tl):
 
 def render(args):
     k0, k1, total = args; tl, _ = timeline(); sh = shots(tl); env = np.load(OUT / "env.npy")
-    ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-threads", "1", str(OUT / f"p{k0:05d}.mp4")], stdin=subprocess.PIPE)
+    ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-vf", f"setpts=PTS+{k0 / FPS}/TB,ass={OUT}/c.ass,setpts=PTS-STARTPTS,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-profile:v", "high", "-level", "4.1", "-g", "60", "-threads", "1", str(OUT / f"p{k0:05d}.mp4")], stdin=subprocess.PIPE)
     for f in range(k0, k1): ff.stdin.write(frame(f / FPS, sh, env).tobytes())
     ff.stdin.close(); ff.wait(); return k0
 def frame(t, sh, env):
@@ -265,4 +265,4 @@ if __name__ == "__main__":
     step = FPS * 4
     with Pool(4) as pool: pool.map(render, [(k, min(k + step, n), n) for k in range(0, n, step)], chunksize=1)
     (OUT / "l.txt").write_text("\n".join(f"file '{p}'" for p in sorted(OUT.glob("p*.mp4"))))
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(OUT / "l.txt"), "-i", str(OUT / "mix.wav"), "-vf", f"ass={OUT}/c.ass,format=yuv420p", "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-profile:v", "high", "-level", "4.1", "-g", "60", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart", str(OUT / "reel.mp4")], check=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(OUT / "l.txt"), "-i", str(OUT / "mix.wav"), "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart", str(OUT / "reel.mp4")], check=True)
