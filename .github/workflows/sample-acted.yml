@@ -1,0 +1,35 @@
+name: Set the acted reel as the reel for a day (does not post)
+on:
+  push:
+    branches: ["claude/project-thread-0oee4y"]
+    paths: ["sample/ready/date.txt"]
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: make-reel
+jobs:
+  ready:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core && fc-cache -f
+          pip install -q -r requirements.txt scipy opencv-python-headless
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          D=$(cat sample/ready/date.txt); mkdir -p /tmp/w
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/reel-$D" >/dev/null 2>&1; then echo "A reel for $D exists already"; exit 1; fi
+          python sample/render.py && python sample/render.py shots
+          cp /tmp/w/reel.mp4 /tmp/w/mix.wav sample/ready/ && mv sample/ready/mix.wav sample/ready/narration.wav
+          cd sample/ready
+          gh release create "reel-$D" reel.mp4 cover.png caption.txt script.json narration.wav --target main --title "Reel for $D" --notes "Acted-story reel, chosen by Vishnu for $D."
+          cd ../..
+          python -m reelbot.review sample/ready/script.json "https://github.com/$GITHUB_REPOSITORY/releases/download/reel-$D/reel.mp4" > body.md
+          gh issue create --title "Reel for $D" --label "reel,approved" --body-file body.md

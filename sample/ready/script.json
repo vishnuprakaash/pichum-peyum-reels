@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-31",
+  "topic": "Fake police 'digital arrest' video call demanding ₹2 lakh, and how to handle it",
+  "pillar": "Phone and scams",
+  "layout": "acted",
+  "watermarked": true,
+  "why_today": "Digital arrest scams are in the news this week; the Centre again warned that no agency arrests anyone on a video call.",
+  "factual_claims": [
+    "Police and other agencies do not arrest people on video calls; report to 1930 or cybercrime.gov.in (Indian Cyber Crime Coordination Centre advisory)",
+    "'Digital arrest' does not exist in law (RBI public message)"
+  ],
+  "risk_notes": "The family's story is invented. The caller is an impostor; no real police force is named.",
+  "scenes": [
+    {
+      "speaker": "Fake policeman",
+      "line_ml": "സാർ, നിങ്ങൾ ഇപ്പോൾ digital arrest-ൽ ആണ്! ആ മുറിയിൽ നിന്ന് അനങ്ങരുത്!",
+      "line_en": "Sir, you are now under digital arrest! Do not move from that room!"
+    },
+    {
+      "speaker": "Achan",
+      "line_ml": "Arrest-ഓ? അയ്യോ സാറേ, ഞാൻ ഇവിടെ ചായ കുടിക്കുകയായിരുന്നു!",
+      "line_en": "Arrest? Oh no sir, I was just having my tea here!"
+    },
+    {
+      "speaker": "Fake policeman",
+      "line_ml": "നിങ്ങളുടെ പേരിൽ വന്ന courier-ൽ മയക്കുമരുന്ന് കിട്ടി. കേസ് ഒഴിവാക്കണമെങ്കിൽ, രണ്ട് ലക്ഷം രൂപ ഇപ്പോൾ അയക്കണം!",
+      "line_en": "Drugs were found in a courier in your name. To avoid a case, you must send two lakh rupees now!"
+    },
+    {
+      "speaker": "Achan",
+      "line_ml": "ഉണ്ണീ... video call-ൽ police! രണ്ട് ലക്ഷം അയച്ചില്ലെങ്കിൽ എന്നെ ജയിലിൽ ഇടുമെന്ന്!",
+      "line_en": "Unni, police on a video call! They say they'll jail me if I don't send two lakh!"
+    },
+    {
+      "speaker": "Unni",
+      "line_ml": "അച്ഛാ, ഒന്നും അയക്കല്ലേ! Police എന്തിനാ ഫോണിൽ പൈസ ചോദിക്കുന്നത്?",
+      "line_en": "Achan, don't send anything! Why would the police ask for money on the phone?"
+    },
+    {
+      "speaker": "Fake policeman",
+      "line_ml": "ആരാണത്? ആരോടും മിണ്ടരുത്! Call cut ചെയ്താൽ ഉടനെ arrest!",
+      "line_en": "Who is that? Don't talk to anyone! Cut the call and you'll be arrested at once!"
+    },
+    {
+      "speaker": "Ammamma",
+      "line_ml": "ആ ഫോൺ ഇങ്ങു താ. മോനേ, arrest ചെയ്യാൻ നീ നേരിട്ട് വാ. ചായ ഞാൻ ഇട്ടു വെക്കാം.",
+      "line_en": "Give me that phone. Son, come here in person to make the arrest. I'll keep the tea ready."
+    },
+    {
+      "speaker": "Fake policeman",
+      "line_ml": "അമ്മൂമ്മേ, ഇത് online arrest ആണ്!",
+      "line_en": "Grandma, this is an online arrest!"
+    },
+    {
+      "speaker": "Ammamma",
+      "line_ml": "ഓ, online ആണോ? എന്നാ ആ കൈവിലങ്ങും WhatsApp-ൽ അയച്ചേക്ക്!",
+      "line_en": "Oh, online, is it? Then send those handcuffs on WhatsApp too!"
+    },
+    {
+      "speaker": "Fake policeman",
+      "line_ml": "അയ്യോ! എടാ, ആ curtain വീണു! Call cut ചെയ്യ്, cut ചെയ്യ്!",
+      "line_en": "Oh no! Hey, the curtain fell! Cut the call, cut it!"
+    },
+    {
+      "speaker": "Achan",
+      "line_ml": "അപ്പോ... അത് police അല്ലായിരുന്നോ?",
+      "line_en": "So... that wasn't the police?"
+    },
+    {
+      "speaker": "Unni",
+      "line_ml": "തട്ടിപ്പാണ് അച്ഛാ. Digital arrest എന്നൊരു സാധനം നിയമത്തിലേ ഇല്ല. Police ആരെയും video call-ൽ arrest ചെയ്യില്ല. ഇങ്ങനെ വിളിച്ചാൽ ഉടനെ cut ചെയ്യുക. പൈസ പോയാൽ, അപ്പോൾ തന്നെ ഒന്ന് ഒമ്പത് മൂന്ന് പൂജ്യത്തിൽ വിളിക്കുക.",
+      "line_en": "It's a scam, Achan. There is no such thing as a digital arrest in law. Police don't arrest anyone on a video call. If someone calls like this, cut it at once. If money is lost, call 1930 right away."
+    },
+    {
+      "speaker": "Achan",
+      "line_ml": "ഇത് ഞാൻ ഇപ്പൊ തന്നെ family group-ൽ ഇടും!",
+      "line_en": "I'm putting this in the family group right now!"
+    },
+    {
+      "speaker": "Ammamma",
+      "line_ml": "ആദ്യമായിട്ടാ, സത്യമുള്ള ഒരു forward ഈ വീട്ടിൽ നിന്ന് പോകുന്നത്.",
+      "line_en": "First time a true forward is leaving this house."
+    },
+    {
+      "speaker": "Unni",
+      "line_ml": "നിങ്ങളുടെ വീട്ടിൽ ഈ call വന്നാൽ, ആരാ ഫോൺ എടുക്കുക? അച്ഛനോ, അതോ അമ്മൂമ്മയോ?",
+      "line_en": "If this call comes to your home, who picks up the phone? Father, or grandmother?"
+    },
+    {
+      "speaker": "Unni",
+      "line_ml": "ഇതൊക്കെ ചുമ്മാ പൊട്ടും പൊടിയും ആണ് കേട്ടോ... <short pause> പക്ഷേ പെറുക്കി വെച്ചാൽ കാര്യമുണ്ട്. നാളെയും പെറുക്കാൻ follow ചെയ്യാം.",
+      "line_en": "It's all just bits and crumbs, really... but gather them up and they add up. Follow to pick up more tomorrow too."
+    }
+  ],
+  "topic_ranking": []
+}
