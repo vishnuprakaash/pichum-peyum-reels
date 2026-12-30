@@ -17,7 +17,7 @@ def search(words: str, days: int = 30) -> list:
     r = requests.get(SEARCH.format(q=urllib.parse.quote(f"{words} when:{days}d")), timeout=20, headers={"User-Agent": "Mozilla/5.0 (reel-bot)"})
     r.raise_for_status()
     out = [(_date(i.findtext("pubDate") or ""), (i.findtext("title") or "").strip()) for i in ET.fromstring(r.content).iter("item")]
-    keys = [w for w in re.findall(r"\w+", words.lower()) if len(w) > 3 and w not in ("kerala", "india")]
+    keys = [w for w in re.findall(r"\w+", words.lower()) if len(w) > 3 and w not in ("kerala", "keralam", "india")]
     # the search is loose: a headline counts only if it has at least half of the topic's own words
     return sorted([x for x in out if x[0] and sum(k in x[1].lower() for k in keys) * 2 >= len(keys)], reverse=True)
 
