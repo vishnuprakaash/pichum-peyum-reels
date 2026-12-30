@@ -29,22 +29,25 @@ for name, ref, size, text in (req["art"] if JOB == "art" else []):
         print("picture failed", name, str(e)[:300])
 MODELS = ["gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"]
 dead = set()
-for i, who, text in (req["lines"] if JOB == "voice" else []):
+def line(job):
+    i, who, text = job
     out = HERE / "voice" / f"{i}.wav"
-    if out.exists(): continue
+    if out.exists(): return
     voice, style = req["styles"].get(f"{who}:{i}", req["styles"][who])
-    done = False
     for m in MODELS:
-        for k in range(3):
-            if done or m in dead: break
+        for k in range(2):
+            if m in dead: break
             try:
                 a = tts.trim_silence(tts._via_interactions(client(), m, text, voice, style))
-                sf.write(out, a, tts.SR); done = True; print("voice", i, who, m, round(len(a) / tts.SR, 1))
+                sf.write(out, a, tts.SR); print("voice", i, who, m, round(len(a) / tts.SR, 1)); return
             except Exception as e:
                 print("voice failed", i, m, str(e)[:250])
                 if "PerDay" in str(e) or "404" in str(e): dead.add(m)
-                else: time.sleep(25)
-    time.sleep(8)
+                else: time.sleep(20)
+if JOB == "voice":
+    from concurrent.futures import ThreadPoolExecutor
+    client()
+    with ThreadPoolExecutor(3) as ex: list(ex.map(line, req["lines"]))
 heard = HERE / "heard.txt"
 takes = sorted((HERE / "voice").glob("*.wav"))
 if JOB == "voice" and takes and not heard.exists():
