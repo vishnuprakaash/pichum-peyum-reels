@@ -2,14 +2,30 @@ name: Set the acted reel as the reel for a day (does not post)
 on:
   push:
     branches: ["claude/project-thread-0oee4y"]
-    paths: ["sample/ready/date.txt"]
+    paths: ["sample/ready/date.txt", "sample/ready/move.txt"]
 permissions:
   contents: write
   issues: write
 concurrency:
   group: make-reel
 jobs:
+  move:                     # one-off: free the narrated slot by giving the acted reel its own tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          set -e
+          export GH_REPO=$GITHUB_REPOSITORY; A=reel-2026-12-31; B=reel-2026-12-31-acted; mkdir d e
+          gh release download $A --dir d; ls -l d
+          gh release create $B d/reel.mp4 d/cover.png d/caption.txt d/script.json d/narration.wav --target main --title "Reel for 2026-12-31-acted" --notes "Acted-story reel (second reel of the day), chosen by Vishnu."
+          gh release download $B --dir e; diff -r d e && echo "copy verified"
+          gh issue edit 49 --title "Reel for 2026-12-31-acted"
+          gh release delete $A --cleanup-tag -y
+          gh release list --limit 5; gh issue list --label reel
   ready:
+    if: false             # turned on again when the next acted reel is set
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
