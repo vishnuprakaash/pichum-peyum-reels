@@ -9,8 +9,10 @@ from reelbot import tts, cartoon
 from reelbot.gemini import client
 
 HERE = Path(__file__).parent
+for d in ("art", "voice"): (HERE / d).mkdir(exist_ok=True)
+JOB = sys.argv[1]   # "art" or "voice"; the two run side by side
 req = json.load(open(HERE / "request.json", encoding="utf-8"))
-for name, ref, size, text in req["art"]:
+for name, ref, size, text in (req["art"] if JOB == "art" else []):
     out = HERE / "art" / f"{name}.png"
     if out.exists(): continue
     w, h = map(int, size.split("x"))
@@ -27,7 +29,7 @@ for name, ref, size, text in req["art"]:
         print("picture failed", name, str(e)[:300])
 MODELS = ["gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"]
 dead = set()
-for i, who, text in req["lines"]:
+for i, who, text in (req["lines"] if JOB == "voice" else []):
     out = HERE / "voice" / f"{i}.wav"
     if out.exists(): continue
     voice, style = req["styles"].get(f"{who}:{i}", req["styles"][who])
@@ -45,7 +47,7 @@ for i, who, text in req["lines"]:
     time.sleep(8)
 heard = HERE / "heard.txt"
 takes = sorted((HERE / "voice").glob("*.wav"))
-if takes and not heard.exists():
+if JOB == "voice" and takes and not heard.exists():
     parts = ["Transcribe each numbered Malayalam clip exactly as spoken, in Malayalam script (English words in English). Do not correct anything. One line per clip: number, words, then in brackets the speaker's emotion."]
     for t in takes: parts += [t.stem, types.Part.from_bytes(data=t.read_bytes(), mime_type="audio/wav")]
     for m in ("gemini-3-flash-preview", "gemini-flash-lite-latest"):
