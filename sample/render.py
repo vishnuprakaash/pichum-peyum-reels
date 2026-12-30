@@ -239,6 +239,12 @@ def ass(tl, end):
         + "\n".join([st("Cap", 78, "&H00FFFFFF", "&H00151515", 1, 7, 2, 380), st("Stick", 84, "&H00101010", "&H0040C8F8", 3, 18, 8, 300), st("Mark", 40, "&H40FFFFFF", "&H90000000", 1, 3, 9, 60).replace("Noto Sans Malayalam", "DejaVu Sans")])
         + "\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n" + "\n".join(ev) + "\n", encoding="utf-8")
 
+def shot_frames(out):
+    """One finished frame (captions included) from the middle of every shot, for anatomy.check_shots."""
+    out.mkdir(parents=True, exist_ok=True); tl, _ = timeline()
+    for k, (a, b, s) in enumerate(shots(tl)):
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{a + (b - a) * .6:.2f}", "-i", str(OUT / "reel.mp4"), "-frames:v", "1", "-vf", "scale=540:-1", str(out / f"shot{k + 1:02d}_{s}.jpg")], check=True)
+
 def prep():
     for p in OUT.glob("[vx]*.wav"): p.unlink()
     for n in FACE: cutout(n).save(OUT / f"cut_{n}.png")
@@ -254,6 +260,7 @@ def prep():
     add(fx, tl["01"][0] - .1, tone(110, .5, .25, 6)); fx = np.clip(fx / np.abs(fx).max() * .92, -1, 1); sf.write(OUT / "mix.wav", fx, SR)
     ass(tl, n / FPS); return tl, sh, n
 if __name__ == "__main__":
+    if sys.argv[1:] == ["shots"]: shot_frames(OUT / "shots"); sys.exit()
     tl, sh, n = prep(); print("length", n / FPS)
     if sys.argv[1:] == ["stills"]:
         env = np.load(OUT / "env.npy"); ims = []
