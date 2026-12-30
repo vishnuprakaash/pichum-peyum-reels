@@ -1,0 +1,90 @@
+[
+ [
+  "pictures",
+  "gemini-3-flash-preview",
+  {
+   "achan_proud": [],
+   "ammamma_phone": [],
+   "bg_mess": [],
+   "officer": [],
+   "unni_stop": [],
+   "bg_t6": [
+    "objects: floating furniture inset"
+   ],
+   "t2": [
+    "objects: green block artifact"
+   ],
+   "t4": [
+    "identity: purple shirt instead of white"
+   ],
+   "t7": [
+    "body: missing limbs and torso gap"
+   ]
+  }
+ ],
+ [
+  "pictures",
+  "gemini-3-flash-preview",
+  {
+   "achan_scared": [],
+   "bg_home": [
+    "objects: table leg floating"
+   ],
+   "bg_office": [],
+   "officer_panic": [
+    "body: lungi resembles shorts",
+    "face: mouth open",
+    "identity: longer hair",
+    "identity: thinner moustache"
+   ],
+   "unni_talk": [
+    "body: six fingers on right hand"
+   ],
+   "t1": [
+    "3 hands: left hand down; right hand down; right hand raised",
+    "3 arms: left arm down; right arm down; right arm raised",
+    "body: extra arm on right side"
+   ],
+   "t3": [
+    "face: extra eye on forehead"
+   ],
+   "t5": [
+    "writing: garbled text POLCIE XHQ"
+   ],
+   "t8": [
+    "body: lower body cut by green box",
+    "objects: floating green rectangle"
+   ]
+  }
+ ],
+ [
+  "pictures",
+  "gemini-flash-lite-latest",
+  "ServerError(\"503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}\")"
+ ],
+ [
+  "pictures",
+  "gemini-flash-lite-latest",
+  {
+   "achan_scared": [],
+   "bg_home": [],
+   "bg_office": [],
+   "officer_panic": [],
+   "unni_talk": [],
+   "t1": [
+    "3 hands: left hand hanging down at side; right hand hanging down at side; middle left hand raised open palm up",
+    "3 arms: left arm hanging down; right arm hanging down; extra left arm branching from the side holding up a hand",
+    "body: extra left arm and hand protruding from the side of the body"
+   ],
+   "t3": [
+    "face: extra third eye centered on the forehead above the eyebrows"
+   ],
+   "t5": [
+    "writing: POLCIE XHQ"
+   ],
+   "t8": [
+    "body: legs and lower body are missing, replaced by a green rectangular cutout block"
+   ]
+  }
+ ]
+]
