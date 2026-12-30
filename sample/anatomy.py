@@ -31,7 +31,8 @@ the left side, the right side, the chest, the hips, every hand, the face, the cl
 Such pictures often have a third hand, for example one arm raised and ANOTHER arm of the same side hanging down. Do not assume a person
 has two hands: list every hand and arm you actually see. Report only what a viewer would notice as wrong. Clothing folds, a cartoon style,
 simple hands with normal fingers, body parts hidden behind something or outside the picture, and a plain green or grey backdrop are NOT faults.
-Pictures marked ROOM must be empty of people."""
+Pictures marked ROOM must be empty of people. Where it says what the artist was asked for, anything asked for on purpose (other clothes,
+no cap, a messy room) is NOT a fault, but every impossible or broken thing still is."""
 
 def problems(b, room=False):
     out = [f"{len(v)} {k}: " + "; ".join(v) for k, v in (("hands", b.hands), ("arms", b.arms), ("legs", b.legs)) if len(v) > 2]
@@ -59,13 +60,14 @@ def _ask(parts, schema, client, models, done):
             if "503" not in str(last): break
     raise last
 
-def check(pictures, client, models=MODELS, refs=None):
+def check(pictures, client, models=MODELS, refs=None, asked=None):
     """pictures: {name: PIL image}; names starting with bg_ are empty rooms. refs: {name: approved picture of that person}.
+    asked: {name: what the artist was told to draw}, so a change made on purpose is not a fault.
     Returns {name: [what is wrong]}, an empty list when the picture is fine."""
-    refs = refs or {}; parts = [PROMPT]
+    refs, asked = refs or {}, asked or {}; parts = [PROMPT]
     for n, im in pictures.items():
         if refs.get(n) is not None: parts += [f"Reference for {n} (the approved look; do not judge this one):", _small(refs[n], (384, 512))]
-        parts += [f"Picture {n}{' (ROOM)' if n.startswith('bg_') else ''}:", _small(im)]
+        parts += [f"Picture {n}{' (ROOM)' if n.startswith('bg_') else ''}:" + (f" The artist was asked for: {asked[n]}" if asked.get(n) else ""), _small(im)]
     def done(a):
         got = {}
         for b in a.pictures:
@@ -98,13 +100,13 @@ def check_shots(frames, client, models=MODELS):
         return {n: got[n] for n in frames} if set(frames) <= set(got) else None
     return _ask(parts, Shots, client, models, done)
 
-def settle(pictures, redraw, client, plain, tries=2, refs=None):
+def settle(pictures, redraw, client, plain, tries=2, refs=None, asked=None):
     """Checks all pictures, redraws the failed ones (telling the artist what was wrong) and checks those again.
     A picture that still fails, or that could not be checked, is never used: plain(name) gives the character's approved
     standing picture, or None, and then the reel must stop. redraw(name, attempt, wrong) returns a new picture."""
     good, todo, log = {}, dict(pictures), {}
     for k in range(tries + 1):
-        wrong = check(todo, client, refs=refs)
+        wrong = check(todo, client, refs=refs, asked=asked)
         good.update({n: im for n, im in todo.items() if not wrong[n]})
         bad = {n: w for n, w in wrong.items() if w}
         for n, w in bad.items(): print(f"  {n} rejected: {' | '.join(w)}"); log.setdefault(n, []).append(w)
@@ -129,10 +131,10 @@ if __name__ == "__main__":      # test: every broken example must fail, everythi
         n, _, r = p.stem.partition("__"); pics[n] = load(p); refs[n] = ref(r)
     frames = {p.stem: load(p) for p in sorted((here / "check_test/frames").glob("*.jpg"))}
     names = list(pics); half = [names[::2], names[1::2]]
-    jobs = [("pictures", m, h) for m in MODELS[:2] for h in half] + [("frames", m, None) for m in MODELS[:2]]
+    jobs = [("pictures", m, h) for m in MODELS[1:] for h in half] + ([("frames", m, None) for m in MODELS[1:2]] if "frames" in sys.argv else [])
     def one(j):
         kind, m, h = j
-        try: return check({n: pics[n] for n in h}, c, [m], refs) if h else check_shots(frames, c, [m])
+        try: return check({n: pics[n] for n in h}, c, [m], refs, {j[0]: j[3] for j in req["art"]}) if h else check_shots(frames, c, [m])
         except Exception as e: return repr(e)[:300]
-    with ThreadPoolExecutor(3) as ex: res = [[j[0], j[1], r] for j, r in zip(jobs, ex.map(one, jobs))]
-    (here / "check_test/result-3.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    with ThreadPoolExecutor(4) as ex: res = [[j[0], j[1], r] for j, r in zip(jobs, ex.map(one, jobs))]
+    (here / "check_test/result-4.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))

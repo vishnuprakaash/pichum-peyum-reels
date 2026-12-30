@@ -34,12 +34,12 @@ if JOB == "art":
         im = cartoon._again(lambda: draw(job))
         # checked straight away, because later pictures of the same person copy this one
         good, _ = anatomy.settle({name: im}, lambda n, k, w: draw(jobs[n], 7 + 4 * k, w), client(),
-                                 lambda n: portrait(jobs[n][1]) if jobs[n][1] else None, refs={name: portrait(job[1]) if job[1] else None}) if any(j[1] == name for j in jobs.values()) else ({}, 0)
+                                 lambda n: portrait(jobs[n][1]) if jobs[n][1] else None, refs={name: portrait(job[1]) if job[1] else None}, asked={name: job[3]}) if any(j[1] == name for j in jobs.values()) else ({}, 0)
         if good: good[name].save(HERE / "art" / f"{name}.png")
         else: new[name] = im
     if new:                                     # the rest go in one request; the free tier counts requests
         good, _ = anatomy.settle(new, lambda n, k, w: draw(jobs[n], 7 + 4 * k, w), client(), lambda n: portrait(jobs[n][1]) if jobs[n][1] else None,
-                                 refs={n: portrait(jobs[n][1]) if jobs[n][1] else None for n in new})
+                                 refs={n: portrait(jobs[n][1]) if jobs[n][1] else None for n in new}, asked={n: jobs[n][3] for n in new})
         for n, im in good.items(): im.save(HERE / "art" / f"{n}.png")
 MODELS = [os.environ["ONLY_MODEL"]] if os.environ.get("ONLY_MODEL") else ["gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"]
 dead = set()
