@@ -8,7 +8,11 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [0, 1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,7 +28,7 @@ jobs:
           g._history = lambda: []
           for t, h in [("Government drive to disconnect 3 lakh illegal and unverified SIM cards across Kerala", "Kerala to disconnect 3 lakh fake SIM cards obtained with forged documents, used in cyber fraud"),
                        ("Up to 50% discount on pending traffic e-challans in Kerala till January 31", "Kerala offers up to 50% discount on pending traffic e-challans till January 31"),
-                       ("Salaried class facing stagnant increments and layoffs while living costs spike at year-end", "Salaried employees face stagnant increments, layoffs as living costs rise")]:
+                       ("Salaried class facing stagnant increments and layoffs while living costs spike at year-end", "Salaried employees face stagnant increments, layoffs as living costs rise")][${{ matrix.n }}:${{ matrix.n }}+1]:
               r = g.write_script("2027-01-02", "- " + h, {"topic": t, "headline": h, "hook_idea": "none"})
               print("=====", t); print("GLIMPSE:", r.story_plan.glimpse, "| SAME:", r.story_plan.glimpse.strip() == r.scenes[0].line_ml.strip())
               for s in r.scenes: print(s.speaker, "|", s.line_ml, "|", s.line_en)

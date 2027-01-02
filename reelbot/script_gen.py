@@ -229,7 +229,8 @@ THE OPENING (a glimpse of the crux, then the story): scene 1 is story_plan.glimp
 Find the crux first: if the viewer remembered only one thing from this reel, what must it be? That is the opening, in its catchiest true form, aimed at the viewer
 ("your Aadhaar", "your money"). Never keep the crux for the middle or the end, and never open on a side detail, a joke that hides it, or the official announcement when the real point is what it means for the viewer.
 It can be a warning, a surprising number, a contradiction or a question, whichever says the crux most sharply; for a story with no danger or tip in it, it is the most striking truth of the story.
-Do not scare people beyond the facts. Never a greeting, never "today let's talk about", never the channel name. Keep it under 12 words.
+Do not scare or tempt people beyond the facts: every number or size in the opening must be in the headline, with its limits kept ("up to 50%" stays "up to 50%", never "half price";
+if the headline only says costs rose, never say they doubled). With no number in the headline, use none. Never a greeting, never "today let's talk about", never the channel name. Keep it under 12 words.
 Scene 2 then enters the story from its beginning, and its first words tie it to the glimpse (how this came out, why it is being said now, or how it starts at home), so the two are one flow and not a trailer stuck on a story.
 When the story reaches the crux again, it must add the how or the why (how the fraudster got the Aadhaar copy), not repeat the opening line.
 WHAT MAKES IT SHAREABLE (weave these into the same continuous story; never bolt them on, never lose the satire):
