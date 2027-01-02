@@ -4,7 +4,7 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
-| 2027-01-02 | Government drive to disconnect 3 lakh illegal and unverified SIM cards across Kerala | Phone and scams | 8.35 | no |  |
+| 2027-01-02 | Government drive to disconnect 3 lakh illegal and unverified SIM cards across Kerala | Phone and scams | 8.35 | [yes](https://www.instagram.com/reel/DhrQm-FtxHK/) |  |
 | 2027-01-01 | Breaking the stereotype that a man cooking ordinary weekday meals at home is doing a heroic favor deserving a medal | Breaking stereotypes | 8.05 | [yes](https://www.instagram.com/reel/DhorykeBzI-/) |  |
 | 2026-12-31-acted | Fake police 'digital arrest' video call demanding ₹2 lakh, and how to handle it | Phone and scams |  | no |  |
 | 2026-12-31 | Up to 50% discount on pending traffic e-challans in Kerala till January 31 | Roads and commute | 8.4 | [yes](https://www.instagram.com/reel/DhmHCELB1G_/) |  |
