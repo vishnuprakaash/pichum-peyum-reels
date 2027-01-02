@@ -43,6 +43,7 @@ class StoryPlan(BaseModel):
     who_decided_or_paid: str = Field(description="Who did, decided, ordered or paid each key thing, and every key number with what it is (e.g. 'the consumer court ordered the bank to pay Rs 4 lakh compensation; her FD was Rs 1 lakh'), never 'the bank gave 4 lakh'. Write 'none' only if there is no actor or number.")
     why_it_matters: str = Field(description="Why an ordinary Malayali should care: how the same thing can happen to them.")
     takeaway: str = Field(description="The one concrete thing the viewer can do if it happens to them (a right, where to complain, what to ask for, a money-saving step).")
+    glimpse: str = Field(description="The opening line, in Malayalam, under 12 words: the ONE thing in this story the viewer most needs to know (the danger to them, the money they can lose or save, the hidden truth), said straight to them as a catchy glimpse before the story starts. Take it from why_it_matters, not from the announcement or the news event around it. For a SIM crackdown the glimpse is 'a fraudster may be running a SIM on YOUR Aadhaar right now', not 'the police know how many SIMs you have' or '3 lakh SIMs are being cut'. Accurate, never overstated: say 'may' when it is only possible. Spoken word for word as scene 1.")
     closing_question: str = Field(description="The rhetorical question the story ends on, tied to this topic.")
     viewer_question: str = Field(description="The one question in the story that Unni asks the viewer directly about their OWN experience or opinion on this topic, easy to answer from their own life (e.g. 'നിങ്ങൾക്കും ഇങ്ങനെ ഒരു അനുഭവം ഉണ്ടായിട്ടുണ്ടോ?' reworded for this topic). It is spoken word for word in one Unni scene, wherever it fits most naturally; it may be the same line as closing_question.")
     send_on_line: str = Field(description="Only if the takeaway can really help someone: the one Unni line that brings to mind the exact kind of person who needs it and nudges the viewer to let them know (e.g. 'ഇതൊന്നും അറിയാത്ത ഒരു അമ്മാവൻ നിങ്ങളുടെ വീട്ടിലും കാണും. പുള്ളി ഇതൊന്ന് അറിഞ്ഞിരുന്നാൽ നല്ലതാ.' reworded for this topic). Spoken word for word in one Unni scene. Never the words share, forward, send or tag. Empty string if the reel has nothing helpful to pass on.")
@@ -114,7 +115,7 @@ class TopicScore(BaseModel):
     curiosity: int = Field(description="1-10: is there a 'most people don't know this' fact or 'the real reason behind it' to reveal?")
     freshness: int = Field(description="1-10: talked about today, not already done to death, and not a repeat of a recent reel.")
     safety: int = Field(description="1-10: 10 = no guardrail risk; low if it involves victims, deaths, communal angles, identifying people in a sensitive case, court-pending cases or party fights.")
-    hook_idea: str = Field(description="A possible opening line in Malayalam that would stop the scroll.")
+    hook_idea: str = Field(description="A possible opening line in Malayalam that would stop the scroll: the one thing the viewer most needs to know from this story, said straight to them.")
     reason: str = Field(description="One sentence on why it would or wouldn't travel.")
 
 class TopicRanking(BaseModel):
@@ -198,7 +199,7 @@ def write_script(today: str, research_notes: str, chosen: dict | None = None) ->
     if chosen:
         chosen_block = (f"TASK: Today's topic has been chosen by viral-potential scoring: {chosen['topic']} "
                         f"(headline: \"{chosen['headline']}\"). Write the reel on this topic. "
-                        f"A possible hook to improve on: {chosen['hook_idea']}")
+                        f"A possible opening glimpse to improve on: {chosen['hook_idea']}")
         if chosen.get("angle"):
             chosen_block += f"\nANGLE AND GUARDRAILS FOR THIS TOPIC (follow closely): {chosen['angle']}"
     else:
@@ -218,16 +219,19 @@ USED TOPICS (do not repeat or closely resemble any of these; avoid the same pill
 
 {chosen_block}
 HOW TO WRITE IT (most important): first write the whole thing in your head as ONE continuous story that Unni tells a friend,
-with a clear flow of meaning from start to end: hook, what happened, how it got more absurd, then the quiet harsh turn.
+with a clear flow of meaning from start to end: a glimpse of the crux, what happened, how it got more absurd, then the quiet harsh turn.
 Every sentence must follow from the one before it, using natural spoken connectors (പിന്നെ, അപ്പൊ, അതിന്റെ ഇടയ്ക്ക്, എന്നിട്ടോ, ഏതായാലും...).
 No standalone one-liners, no jumping between unrelated jokes, no list of observations stitched together.
 Then cut that story into scenes at natural pauses. Consecutive Unni lines are recorded as ONE continuous take, so together they must read as
 one flowing paragraph. Cast members speak only when Unni has just set them up (for example "അപ്പൊ അച്ഛൻ പറയുവാ..." followed by Achan's line),
 and Unni's next line picks up right after their quote. Keep cast lines to one short sentence, and use at most two cast members.
-THE HOOK: scene 1 is the hook, the first 3 seconds that decide whether people keep watching. Open mid-thought with a surprising,
-specific, slightly absurd statement or question about today's topic (a number, a contradiction, a confession by Unni), never a greeting,
-never "today let's talk about", never the channel name. The hook must also be the first sentence of the story: scene 2 continues
-directly from it, so the flow is never broken. Keep the hook under 12 words.
+THE OPENING (a glimpse of the crux, then the story): scene 1 is story_plan.glimpse word for word, the first 3 seconds that decide whether people keep watching.
+Find the crux first: if the viewer remembered only one thing from this reel, what must it be? That is the opening, in its catchiest true form, aimed at the viewer
+("your Aadhaar", "your money"). Never keep the crux for the middle or the end, and never open on a side detail, a joke that hides it, or the official announcement when the real point is what it means for the viewer.
+It can be a warning, a surprising number, a contradiction or a question, whichever says the crux most sharply; for a story with no danger or tip in it, it is the most striking truth of the story.
+Do not scare people beyond the facts. Never a greeting, never "today let's talk about", never the channel name. Keep it under 12 words.
+Scene 2 then enters the story from its beginning, and its first words tie it to the glimpse (how this came out, why it is being said now, or how it starts at home), so the two are one flow and not a trailer stuck on a story.
+When the story reaches the crux again, it must add the how or the why (how the fraudster got the Aadhaar copy), not repeat the opening line.
 WHAT MAKES IT SHAREABLE (weave these into the same continuous story; never bolt them on, never lose the satire):
 - Emotion: the laugh comes first; let surprise, nostalgia (how it was in our time vs now), warmth or a small inspiring note show up only where it fits.
 - Usefulness: leave the viewer with one concrete takeaway they can use (a right, a money-saving point, what to do when it happens to them), said in Unni's voice as part of the story.
@@ -244,7 +248,7 @@ WHAT MAKES IT SHAREABLE (weave these into the same continuous story; never bolt 
 - Simplicity: everyday words, one clear message, short sentences.
 CLARITY (as important as the hook): a viewer who has never seen the news must understand the whole thing in one watch, with no outside context.
 Fill story_plan first, then make sure the narration says every part of it out loud, in this order:
-  1. the hook, which states the real situation (a striking but accurate fact), never a teaser that hides what happened or sounds like something else
+  1. the glimpse, which states the crux itself (a striking but accurate fact), never a teaser that hides what happened or sounds like something else
      (for example "she went to collect her FD and got 4 lakh" sounds like a windfall; say it was a court award after the bank refused to pay);
   2. who it happened to and what actually happened, specifically: the problem, what they did about it, the outcome, with the key numbers;
      say plainly WHO did, decided, ordered or paid each thing (a court ordered the compensation; the bank did not "give" it), and say what every number is
